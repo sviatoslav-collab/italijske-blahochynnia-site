@@ -582,6 +582,7 @@ button:focus-visible {
 .clergy-profile .kicker { font-weight: 400; }
 .clergy-profile .clergy-facts dt { font-weight: 400; }
 .clergy-profile .clergy-details h3, .clergy-profile .clergy-details h4 { font-weight: 400; }
+.clergy-profile .clergy-education h3, .clergy-profile .clergy-education h4 { font-weight: 700; }
 .clergy-role { margin: 0 0 .5rem; }
 .clergy-list { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 2rem; margin-top: 2rem; }
 .clergy-list-card { display: grid; align-content: start; gap: .75rem; text-align: center; }
