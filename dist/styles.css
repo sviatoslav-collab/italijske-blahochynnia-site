@@ -542,3 +542,35 @@ button:focus-visible {
   .map-panel { padding: .4rem; }
   .map-panel text { font-size: 15px; }
 }
+
+/* Біографії: фото зліва, текст обтікає його, як у друкованій статті. */
+.clergy-profile { display: flow-root; }
+.clergy-profile > h2 {
+  margin: 0 0 1.5rem;
+  font: 400 clamp(1.8rem, 3vw, 2.7rem)/1.15 var(--serif);
+  letter-spacing: -.02em;
+}
+.clergy-profile-header { display: block; }
+.clergy-portrait {
+  float: left;
+  width: min(280px, 35%);
+  height: auto;
+  margin: 0 1.75rem 1rem 0;
+  aspect-ratio: auto;
+}
+#veniamin .clergy-portrait { width: min(200px, 35%); }
+.clergy-profile-summary > .kicker { margin-bottom: .4rem; }
+.clergy-secular-name { margin: 0 0 1rem; }
+.clergy-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.4rem; }
+.clergy-facts div { border: 0; padding: 0; }
+.clergy-facts dt { color: var(--ink); }
+.clergy-facts dd { margin: .1rem 0 0; font-size: .9rem; line-height: 1.4; }
+.clergy-details { max-width: none; margin: 1.5rem 0 0; }
+.clergy-details .clergy-biography { padding-top: 0; margin-top: 0; border: 0; }
+.clergy-details h3 { font-size: 1.65rem; }
+.clergy-biography { line-height: 1.65; }
+.clergy-biography p { margin-bottom: 1rem; }
+@media (max-width: 600px) {
+  .clergy-portrait, #veniamin .clergy-portrait { float: none; width: min(200px, 100%); margin: 0 0 1.25rem; }
+  .clergy-facts { grid-template-columns: 1fr; }
+}
