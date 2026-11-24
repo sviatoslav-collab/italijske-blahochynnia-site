@@ -558,7 +558,7 @@ button:focus-visible {
   margin: 0 1.75rem 1rem 0;
   aspect-ratio: auto;
 }
-#veniamin .clergy-portrait { width: min(200px, 35%); }
+#veniamin .clergy-portrait, #meletiy .clergy-portrait { width: min(200px, 35%); }
 .clergy-profile-summary > .kicker { margin-bottom: .4rem; }
 .clergy-secular-name { margin: 0 0 1rem; }
 .clergy-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.4rem; }
@@ -571,7 +571,7 @@ button:focus-visible {
 .clergy-biography { line-height: 1.65; }
 .clergy-biography p { margin-bottom: 1rem; }
 @media (max-width: 600px) {
-  .clergy-portrait, #veniamin .clergy-portrait { float: none; width: min(200px, 100%); margin: 0 0 1.25rem; }
+  .clergy-portrait, #veniamin .clergy-portrait, #meletiy .clergy-portrait { float: none; width: min(200px, 100%); margin: 0 0 1.25rem; }
   .clergy-facts { grid-template-columns: 1fr; }
 }
 
@@ -588,7 +588,7 @@ button:focus-visible {
 .clergy-facts { grid-template-columns: 1fr; gap: .75rem; }
 .clergy-facts dt, .clergy-facts dd { font-size: 1rem; }
 .clergy-biography { line-height: 1.7; }
-.clergy-list { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 2rem; margin-top: 2rem; }
+.clergy-list { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: 2rem; margin-top: 2rem; }
 .clergy-list-card { display: grid; align-content: start; gap: .75rem; text-align: center; }
 .clergy-list-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
-@media (max-width: 460px) { .clergy-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
+@media (max-width: 600px) { .clergy-list { grid-template-columns: repeat(2, minmax(0, 200px)); gap: 1rem; } }
