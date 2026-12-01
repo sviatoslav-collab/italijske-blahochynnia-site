@@ -14,10 +14,25 @@
 .calendar-day-content h3 { margin: 2rem 0 .65rem; font: 400 1.75rem/1.2 var(--serif); }
 .calendar-week, .calendar-fast { margin: .5rem 0; color: var(--ink-soft); }
 .calendar-data { font-family: Arial, sans-serif; font-size: 1.08rem; line-height: 1.75; overflow-wrap: anywhere; }
-.calendar-data a, .calendar-source a { color: var(--wine); text-decoration: underline; }
-.calendar-source { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .95rem; }
+.calendar-data a { color: var(--wine); text-decoration: underline; }
 @media (max-width: 600px) {
   .calendar-content { flex-direction: column; }
   .calendar-icon { flex: auto; max-width: 180px; }
   .calendar-controls a { font-size: .9rem; }
+}
+
+.calendar-embedded .site-header,
+.calendar-embedded .site-footer,
+.calendar-embedded .skip-link,
+.calendar-embedded .calendar-intro { display: none; }
+.calendar-embedded body { min-width: 0; background: var(--card); }
+.calendar-embedded .calendar-page { width: 100%; max-width: none; padding: clamp(1rem, 3vw, 2rem); }
+.calendar-embedded .calendar-widget { padding: 0; border: 0; }
+.calendar-embedded .calendar-controls { margin-bottom: 1.5rem; }
+.calendar-embedded .calendar-icon { flex-basis: min(24%, 11rem); }
+.calendar-embedded .calendar-day-content h2 { font-size: clamp(1.5rem, 3.4vw, 2.25rem); }
+.calendar-embedded .calendar-day-content h3 { margin-top: 1.25rem; font-size: 1.5rem; }
+@media (max-width: 600px) {
+  .calendar-embedded .calendar-icon { flex: none; max-width: 8rem; }
+  .calendar-embedded .calendar-controls a { padding-inline: .75rem; }
 }

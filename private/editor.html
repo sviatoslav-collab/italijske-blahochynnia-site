@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Редактор новин — Італійське благочиння</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/editor-assets/editor.css?v=2">
+  <script defer src="/editor-assets/editor.js?v=2"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="bar">
+      <a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="46" height="46"><span>Італійське благочиння</span></a>
+      <a class="home" href="/">На сайт</a>
+    </div>
+  </header>
+  <main>
+    <h1 id="page-title">Редактор новин</h1>
+    <div id="library">
+      <a class="publish" href="/admin/?new">Створити новину</a>
+      <ul id="stories" aria-label="Новини для редагування"></ul>
+    </div>
+    <a id="back" class="back" href="/admin/" hidden>До списку новин</a>
+    <form id="story" autocomplete="off" hidden>
+      <fieldset id="fields">
+        <label for="headline">Заголовок</label>
+        <input id="headline" name="title" type="text" maxlength="250" required>
+
+        <label for="body">Текст новини</label>
+        <textarea id="body" name="body" rows="9" maxlength="50000" required></textarea>
+
+        <label for="cover">Фото обкладинки</label>
+        <input id="cover" type="file" accept="image/*" aria-describedby="cover-hint">
+        <small id="cover-hint">Для публікації потрібна обкладинка. Щоб замінити її, вибери інше фото.</small>
+        <img id="cover-preview" class="preview" alt="Вибрана обкладинка" hidden>
+
+        <label for="gallery">Фотогалерея <span>(за бажанням)</span></label>
+        <input id="gallery" type="file" accept="image/*" multiple aria-describedby="gallery-hint">
+        <small id="gallery-hint">Можна вибрати кілька фото одразу. Вони з’являться під текстом у вказаному порядку.</small>
+        <ol id="photos"></ol>
+        <div class="form-actions">
+          <button id="publish" class="publish" type="submit" value="published">Опублікувати</button>
+          <button id="draft" class="secondary" type="submit" value="draft" formnovalidate>Зберегти чернетку</button>
+          <button id="delete" class="remove" type="button" hidden>Видалити новину</button>
+        </div>
+      </fieldset>
+    </form>
+    <noscript>Увімкни JavaScript у браузері, щоб керувати новинами.</noscript>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="result" hidden>
+      <a id="article-link" class="publish">Відкрити новину</a>
+      <a id="edit-link">Редагувати новину</a>
+      <a href="/admin/">До списку новин</a>
+    </div>
+  </main>
+</body>
+</html>

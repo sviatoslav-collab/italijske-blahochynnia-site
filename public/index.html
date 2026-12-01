@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Італійське благочиння Української Православної Церкви: новини, духовне слово, відео та парафії.">
+    <meta name="description" content="Новини, парафії, православний календар і відео Італійського благочиння Української Православної Церкви.">
     <title>Італійське благочиння — Українська Православна Церква</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=2">
     <link rel="stylesheet" href="./clergy-sidebar.css">
+    <script type="module" src="./videos.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -20,7 +21,7 @@
             <a href="#about" aria-current="page">Про благочиння</a>
             <a href="./clergy.html">Духовенство</a>
             <a href="#parishes">Парафії</a>
-            <a href="#news">Новини</a>
+            <a href="/novyny/">Новини</a>
             <a href="./calendar.html">Календар</a>
             <a href="#media">Медіа</a>
             <a href="#contacts">Контакти</a>
@@ -31,7 +32,7 @@
           <a href="#about">Про благочиння</a>
           <a href="./clergy.html">Духовенство</a>
           <a href="#parishes">Парафії</a>
-          <a href="#news">Новини</a>
+          <a href="/novyny/">Новини</a>
           <a href="./calendar.html">Календар</a>
           <a href="#media">Медіа</a>
           <a href="#contacts">Контакти</a>
@@ -48,48 +49,21 @@
     <main id="main-content">
       <div class="wrap home-layout">
         <div class="home-main-content">
-      <section class="wrap lead" aria-labelledby="lead-title">
-        <div class="lead-copy">
-          <div>
-            <p class="category">Новини · Німеччина</p>
-            <h2 id="lead-title">Єпископ Боярський Веніамін взяв участь у роботі конференції православних єпископів Німеччини</h2>
-          </div>
-          <div class="lead-actions">
-            <a class="button button--light" href="#news">Читати новину</a>
-            <a class="button button--ghost" href="#parishes">Знайти парафію</a>
-          </div>
+      <section id="news" class="home-news" aria-labelledby="news-title">
+        <div class="section-heading">
+          <h2 id="news-title">Новини</h2>
+          <a href="/novyny/">Усі новини</a>
         </div>
-        <div class="lead-image"><img src="./assets/veniamin.jpg" alt="Православні священнослужителі в храмі під час конференції"></div>
+        <!-- news-feed -->
       </section>
 
-      <section id="news" class="section wrap" aria-labelledby="news-title">
+      <section id="calendar" class="home-calendar" aria-labelledby="calendar-title">
         <div class="section-heading">
-          <h2 id="news-title">Новини та духовне слово</h2>
-          <a href="#news">Усі публікації</a>
+          <h2 id="calendar-title">Православний календар</h2>
+          <a href="./calendar.html">Відкрити повний календар</a>
         </div>
-        <div class="editorial-grid">
-          <article class="publication">
-            <img class="publication-image" src="./assets/angels.jpg" alt="Обкладинка публікації про ангелів">
-            <div>
-              <p class="kicker">Духовне читання</p>
-              <h3>Ангели: що ми знаємо про світ «небесних сил»?</h3>
-              <a class="text-link" href="#news">Читати публікацію</a>
-            </div>
-          </article>
-          <aside class="right-rail" aria-label="Додаткові матеріали">
-            <article class="community-news">
-              <p class="kicker">Савона</p>
-              <h3>Божественна літургія на місіонерському осередку УПЦ в Савоні</h3>
-              <a class="text-link" href="#news">Детальніше</a>
-            </article>
-            <section id="calendar" class="calendar-card" aria-labelledby="calendar-title">
-              <p class="kicker">Православний календар</p>
-              <h3 id="calendar-title">Свята, читання та богослужбові вказівки</h3>
-              <p>Щоденні свята, пам’ять святих і читання Святого Письма від «Благовісту».</p>
-              <p><a href="./calendar.html">Відкрити календар →</a></p>
-            </section>
-          </aside>
-        </div>
+        <iframe id="home-calendar-frame" src="./calendar.html?view=embed" title="Свята та читання дня" height="600"></iframe>
+        <noscript><p><a href="https://blagovist.info/">Свята та читання дня на «Благовісті»</a></p></noscript>
       </section>
 
         </div>
@@ -113,19 +87,39 @@
       </div>
 
       <section id="media" class="section wrap" aria-labelledby="video-title">
-        <div class="video-section">
-          <div class="video-copy">
-            <div>
-              <p class="category">Відео благочиння</p>
-              <h2 id="video-title">Наш канал на YouTube</h2>
-              <p>Богослужіння, проповіді, події та життя українських православних громад в Італії.</p>
+        <div class="section-heading">
+          <h2 id="video-title">Відео благочиння</h2>
+          <a href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener">УПЦ в Італії / COU in Italia на YouTube</a>
+        </div>
+        <div class="video-gallery">
+          <div class="video-feature">
+            <div class="video-stage">
+              <a class="video-cover" href="https://www.youtube.com/watch?v=h1b6ahviHCA" target="_blank" rel="noopener" aria-label="Дивитися привітання з Днем жінок-мироносиць">
+                <img src="https://i.ytimg.com/vi/h1b6ahviHCA/hqdefault.jpg" loading="lazy" alt="" width="480" height="360">
+                <span class="video-play" aria-hidden="true"></span>
+              </a>
             </div>
-            <a class="button button--light" href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener">Перейти на YouTube</a>
+            <div class="video-info">
+              <p class="video-meta"></p>
+              <h3 id="video-name" aria-live="polite">💐🌷🌸Привітання з Днем жінок-мироносиць</h3>
+              <details class="video-description" hidden>
+                <summary>Опис відео</summary>
+                <p></p>
+              </details>
+              <a class="video-watch" href="https://www.youtube.com/watch?v=h1b6ahviHCA" target="_blank" rel="noopener">Дивитися на YouTube</a>
+            </div>
           </div>
-          <a class="video-frame" href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener" aria-label="Відкрити YouTube-канал Італійського благочиння">
-            <img src="./assets/video-cover.jpg" alt="Старовинна богослужбова книга">
-            <span class="play-mark" aria-hidden="true">▶</span>
-          </a>
+          <div class="video-library" hidden>
+            <div class="video-list-heading">
+              <h3 id="video-list-title">Усі випуски</h3>
+              <span id="video-position"></span>
+            </div>
+            <ul class="video-list" aria-labelledby="video-list-title"></ul>
+            <div class="video-controls" role="group" aria-label="Перемикання випусків">
+              <button type="button" id="video-previous">Попереднє відео</button>
+              <button type="button" id="video-next">Наступне відео</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -162,31 +156,43 @@
         <div class="about-grid">
           <article class="about-card"><h3>Історія</h3><p>Розділ для історії православних українських громад в Італії.</p></article>
           <article class="about-card"><h3>Духовенство</h3><p>Дізнайтеся більше про духовенство та його служіння.</p><a class="text-link" href="./clergy.html">Перейти до сторінки</a></article>
-          <article class="about-card"><h3>Парафії</h3><p>Каталог громад з окремими сторінками храмів і богослужінь.</p></article>
+          <article class="about-card"><h3>Парафії</h3><p>Каталог громад з окремими сторінками храмів і богослужінь.</p><a class="text-link" href="#parishes">Знайти парафію</a></article>
         </div>
       </section>
     </main>
 
     <footer id="contacts" class="site-footer">
       <div class="wrap footer-grid">
-        <div>
-          <p class="footer-title">Італійське благочиння</p>
-          <p class="footer-subtitle">Українська Православна Церква</p>
-        </div>
-        <nav class="footer-nav" aria-label="Посилання у підвалі">
-          <a href="./clergy.html">Духовенство</a>
-          <a href="#news">Новини</a>
-          <a href="./calendar.html">Календар</a>
-          <a href="#parishes">Парафії</a>
+        <address class="footer-contact" aria-label="Контакти">
+          <a href="tel:+393517425326">+39 351 742 5326</a>
+          <a href="mailto:orthua.it@gmail.com">orthua.it@gmail.com</a>
+        </address>
+        <nav class="footer-socials" aria-label="Соцмережі благочиння">
+          <a href="https://www.facebook.com/profile.php?id=61567816185136" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a href="https://www.instagram.com/uoc_in_italy/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener noreferrer">YouTube</a>
         </nav>
-        <div class="footer-contact">
-          <span>Контакти та адреси будуть додані після підтвердження.</span><br>
-          <a href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener">YouTube-канал благочиння</a>
-        </div>
+        <a class="footer-editor" href="/admin/" target="_top">Вхід для редактора</a>
       </div>
     </footer>
 
     <script>
+      const calendarFrame = document.getElementById('home-calendar-frame');
+      let calendarSizeObserver;
+      function fitCalendar() {
+        calendarSizeObserver?.disconnect();
+        const content = calendarFrame.contentDocument?.querySelector('.calendar-page');
+        if (!content) return;
+        const resize = () => {
+          calendarFrame.height = Math.ceil(content.getBoundingClientRect().height);
+        };
+        calendarSizeObserver = new ResizeObserver(resize);
+        calendarSizeObserver.observe(content);
+        resize();
+      }
+      calendarFrame.addEventListener('load', fitCalendar);
+      fitCalendar();
+
       const button = document.querySelector('.menu-button');
       const menu = document.querySelector('#mobile-nav');
       button?.addEventListener('click', () => {

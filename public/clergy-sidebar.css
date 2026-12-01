@@ -7,7 +7,7 @@
 
 .home-main-content { min-width: 0; }
 .home-main-content > .wrap { width: 100%; }
-.home-main-content .lead h2 { font-size: clamp(2.15rem, 3.4vw, 3.45rem); line-height: 1.03; }
+.home-main-content .lead h3 { font-size: clamp(2.15rem, 3.4vw, 3.45rem); line-height: 1.03; }
 
 .clergy-sidebar { display: grid; gap: 1.75rem; }
 .clergy-sidebar-card {
@@ -29,7 +29,6 @@
 .clergy-sidebar-card:hover .clergy-sidebar-name { color: var(--wine); }
 
 @media (min-width: 831px) and (max-width: 1150px) {
-  .home-main-content .editorial-grid { grid-template-columns: 1fr; }
   .home-main-content .lead { grid-template-columns: 1fr; }
   .home-main-content .lead-image { min-height: 22rem; order: -1; }
   .home-main-content .lead-copy { min-height: auto; }

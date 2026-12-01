@@ -1,0 +1,188 @@
+const escapeCharacters = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => escapeCharacters[character]);
+}
+
+function newsUrl(slug) {
+  return '/novyny/' + encodeURIComponent(slug) + '/';
+}
+
+function photoUrl(key) {
+  if (key.startsWith('/novyny/')) return key;
+  return '/media/news/' + key.split('/').map(encodeURIComponent).join('/');
+}
+
+export function addNews(homepageHtml, articles) {
+  const cards = articles.map((article, index) => {
+    const href = escapeHtml(newsUrl(article.slug));
+    const title = escapeHtml(article.title);
+    const cover = escapeHtml(article.coverUrl);
+    if (index === 0) {
+      return `<article aria-labelledby="current-news-title">
+        <a class="lead" href="${href}" aria-labelledby="current-news-title">
+          <div class="lead-copy">
+            <h3 id="current-news-title">${title}</h3>
+            <span class="button button--ghost">Читати новину</span>
+          </div>
+          <div class="lead-image"><img src="${cover}" alt="" fetchpriority="high"></div>
+        </a>
+      </article>`;
+    }
+    return `<article class="community-news"><a class="news-with-photo" href="${href}">
+      <img src="${cover}" alt="" loading="lazy" decoding="async"><h3>${title}</h3>
+    </a></article>`;
+  });
+  return homepageHtml.replace('<!-- news-feed -->', () => cards.join('\n'));
+}
+
+const navLinks = `<a href="/#about">Про благочиння</a><a href="/clergy.html">Духовенство</a>
+  <a href="/#parishes">Парафії</a><a href="/novyny/">Новини</a><a href="/calendar.html">Календар</a>
+  <a href="/#media">Медіа</a><a href="#contacts">Контакти</a>`;
+
+const header = `<a class="skip-link" href="#main-content">Перейти до змісту</a>
+<header class="site-header"><div class="wrap">
+  <div class="top-nav"><a href="/" aria-label="На головну"><img class="brand-seal" src="/assets/logo.jpg" alt="Печатка Італійського благочиння"></a>
+    <nav class="desktop-nav" aria-label="Головна навігація">${navLinks}</nav>
+    <button class="menu-button" type="button" aria-controls="mobile-nav" aria-expanded="false">Меню</button>
+  </div><nav id="mobile-nav" class="mobile-nav" aria-label="Мобільна навігація">${navLinks}</nav>
+</div></header>`;
+
+const footer = `<footer id="contacts" class="site-footer">
+  <div class="wrap footer-grid">
+    <address class="footer-contact" aria-label="Контакти">
+      <a href="tel:+393517425326">+39 351 742 5326</a>
+      <a href="mailto:orthua.it@gmail.com">orthua.it@gmail.com</a>
+    </address>
+    <nav class="footer-socials" aria-label="Соцмережі благочиння">
+      <a href="https://www.facebook.com/profile.php?id=61567816185136" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://www.instagram.com/uoc_in_italy/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener noreferrer">YouTube</a>
+    </nav>
+    <a class="footer-editor" href="/admin/" target="_top">Вхід для редактора</a>
+  </div>
+</footer>`;
+
+function photograph(key, alt, isCover = false) {
+  const url = escapeHtml(photoUrl(key));
+  return `<a class="news-photo" href="${url}"><img src="${url}" alt="${escapeHtml(alt)}" ${isCover ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></a>`;
+}
+
+const photoViewer = `<dialog class="photo-viewer" aria-label="Перегляд світлин">
+  <div class="photo-viewer-bar"><span class="photo-viewer-count" aria-live="polite"></span>
+    <button type="button" data-step="-1" aria-label="Попереднє фото">Попереднє</button>
+    <button type="button" data-step="1" aria-label="Наступне фото">Наступне</button>
+    <button type="button" data-close autofocus>Закрити</button>
+  </div><div class="photo-viewer-image"></div>
+</dialog>`;
+
+const script = `<script>
+  const menu = document.getElementById('mobile-nav');
+  const menuButton = document.querySelector('.menu-button');
+  menuButton.addEventListener('click', () => menuButton.setAttribute('aria-expanded', String(menu.classList.toggle('is-open'))));
+  menu.addEventListener('click', () => { menu.classList.remove('is-open'); menuButton.setAttribute('aria-expanded', 'false'); });
+  const viewer = document.querySelector('.photo-viewer');
+  if (viewer && typeof viewer.showModal === 'function') {
+    const photos = Array.from(document.querySelectorAll('.news-photo'));
+    const image = new Image();
+    viewer.querySelector('.photo-viewer-image').append(image);
+    const count = viewer.querySelector('.photo-viewer-count');
+    let current = 0;
+    function showPhoto(index) {
+      current = (index + photos.length) % photos.length;
+      image.alt = photos[current].querySelector('img').alt;
+      image.src = photos[current].href;
+      count.textContent = (current + 1) + ' з ' + photos.length;
+    }
+    photos.forEach((link, index) => link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault(); showPhoto(index); viewer.showModal();
+    }));
+    viewer.querySelectorAll('[data-step]').forEach(button => {
+      button.hidden = photos.length === 1;
+      button.addEventListener('click', () => showPhoto(current + Number(button.dataset.step)));
+    });
+    viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault(); showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+  }
+</script>`;
+
+export function renderArticle(article, descriptions = {}) {
+  const { title, body, cover, photos } = article;
+  const paragraphs = body.split(/\r\n|[\r\n]/).map(line => line.trim()).filter(Boolean);
+  const safeTitle = escapeHtml(title);
+  const otherPhotos = [...new Set(photos)].filter(key => key !== cover);
+  const gallery = otherPhotos.length ? `<section class="news-gallery" aria-labelledby="photos-title">
+    <h2 id="photos-title">Фотогалерея</h2><div class="news-photos">${otherPhotos.map((key, index) => photograph(key, descriptions[key] || 'Світлина ' + (index + 1) + ' з галереї')).join('\n')}</div>
+  </section>` : '';
+  return `<!doctype html><html lang="uk"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="${escapeHtml((paragraphs[0] || '').slice(0, 200))}">
+    <meta property="og:type" content="article"><meta property="og:title" content="${safeTitle}">
+    <title>${safeTitle} — Італійське благочиння</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css?v=2"><link rel="stylesheet" href="/news-article.css">
+    <style>.news-article { overflow-wrap: anywhere } .news-opening .news-photo img { max-height: 38rem; object-fit: contain } .news-photos img { aspect-ratio: 4 / 3; object-fit: cover }</style>
+  </head><body>${header}
+    <main id="main-content" class="wrap news-article"><a class="news-back" href="/novyny/">Усі новини</a>
+      <article aria-labelledby="story-title"><header class="news-opening"><div>
+        <h1 id="story-title">${safeTitle}</h1><p>${escapeHtml(paragraphs[0] || '')}</p>
+      </div>${photograph(cover, descriptions[cover] || 'Обкладинка новини «' + title + '»', true)}</header>
+      <div class="news-body">${paragraphs.slice(1).map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('\n')}</div>
+      ${gallery}</article>${photoViewer}
+    </main>${footer}${script}
+  </body></html>`;
+}
+
+const archiveDateFormat = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Rome',
+});
+
+function archiveDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  const parts = Object.fromEntries(archiveDateFormat.formatToParts(date).map(part => [part.type, part.value]));
+  return `<time class="archive-date" datetime="${date.toISOString()}" aria-label="Опубліковано ${escapeHtml(archiveDateFormat.format(date))}">
+    <span class="archive-day">${parts.day}</span><span class="archive-month">${escapeHtml(parts.month)} ${parts.year}</span>
+  </time>`;
+}
+
+function archiveStory(article, index) {
+  const title = escapeHtml(article.title);
+  const headingId = 'archive-story-' + index;
+  const firstParagraph = article.excerpt.trim().split(/[\r\n]+/, 1)[0].trim();
+  const excerpt = firstParagraph.length <= 220 ? firstParagraph :
+    firstParagraph.slice(0, 219).replace(/\s+\S*$/, '').trimEnd() + '…';
+  return `<article class="archive-story">
+    <a class="archive-link" href="${escapeHtml(newsUrl(article.slug))}" aria-labelledby="${headingId}">
+      <div class="archive-photo">
+        <img src="${escapeHtml(article.coverUrl)}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        ${archiveDate(article.created_at)}
+      </div>
+      <div class="archive-copy">
+        <h2 id="${headingId}">${title}</h2>
+        ${excerpt ? '<p>' + escapeHtml(excerpt) + '</p>' : ''}
+        <span class="archive-read">Детальніше</span>
+      </div>
+    </a>
+  </article>`;
+}
+
+export function renderNewsArchive(articles) {
+  return `<!doctype html>
+<html lang="uk"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Усі новини — Італійське благочиння</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=2"><link rel="stylesheet" href="/news-archive.css">
+</head><body>${header}
+  <main id="main-content" class="wrap news-archive">
+    <h1>Усі новини</h1>
+    ${articles.map(archiveStory).join('\n')}
+  </main>${footer}${script}
+</body></html>`;
+}

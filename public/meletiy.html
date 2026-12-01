@@ -6,7 +6,7 @@
     <meta name="description" content="Біографія митрополита Чернівецького і Буковинського Мелетія.">
     <title>Митрополит Мелетій — Італійське благочиння</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=2">
   </head>
   <body>
     <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -18,10 +18,10 @@
             <a href="./index.html#about">Про благочиння</a>
             <a href="./clergy.html" aria-current="page">Духовенство</a>
             <a href="./index.html#parishes">Парафії</a>
-            <a href="./index.html#news">Новини</a>
+            <a href="/novyny/">Новини</a>
             <a href="./calendar.html">Календар</a>
             <a href="./index.html#media">Медіа</a>
-            <a href="./index.html#contacts">Контакти</a>
+            <a href="#contacts">Контакти</a>
           </nav>
           <button class="menu-button" type="button" aria-controls="mobile-nav" aria-expanded="false">Меню</button>
         </div>
@@ -29,10 +29,10 @@
           <a href="./index.html#about">Про благочиння</a>
           <a href="./clergy.html" aria-current="page">Духовенство</a>
           <a href="./index.html#parishes">Парафії</a>
-          <a href="./index.html#news">Новини</a>
+          <a href="/novyny/">Новини</a>
           <a href="./calendar.html">Календар</a>
           <a href="./index.html#media">Медіа</a>
-          <a href="./index.html#contacts">Контакти</a>
+          <a href="#contacts">Контакти</a>
         </nav>
       </div>
     </header>
@@ -81,11 +81,18 @@
         </div>
       </article>
     </main>
-    <footer class="site-footer">
+    <footer id="contacts" class="site-footer">
       <div class="wrap footer-grid">
-        <div><p class="footer-title">Італійське благочиння</p><p class="footer-subtitle">Українська Православна Церква</p></div>
-        <nav class="footer-nav" aria-label="Посилання у підвалі"><a href="./index.html#news">Новини</a><a href="./calendar.html">Календар</a><a href="./index.html#parishes">Парафії</a></nav>
-        <div class="footer-contact"><span>Контакти та адреси будуть додані після підтвердження.</span><br><a href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener">YouTube-канал благочиння</a></div>
+        <address class="footer-contact" aria-label="Контакти">
+          <a href="tel:+393517425326">+39 351 742 5326</a>
+          <a href="mailto:orthua.it@gmail.com">orthua.it@gmail.com</a>
+        </address>
+        <nav class="footer-socials" aria-label="Соцмережі благочиння">
+          <a href="https://www.facebook.com/profile.php?id=61567816185136" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a href="https://www.instagram.com/uoc_in_italy/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it" target="_blank" rel="noopener noreferrer">YouTube</a>
+        </nav>
+        <a class="footer-editor" href="/admin/" target="_top">Вхід для редактора</a>
       </div>
     </footer>
     <script>
