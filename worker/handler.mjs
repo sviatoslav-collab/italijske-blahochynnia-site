@@ -234,7 +234,7 @@ async function handleRequest(request, env) {
   }
   if (path === "/" || path === "/index.html") {
     if (usePages) return readerRedirect(url, "");
-    return html(addNews(readStaticText("/index.html"), await summaries(env.DB, false, 4)));
+    return html(addNews(readStaticText("/index.html"), await summaries(env.DB, false, 6)));
   }
   if (path === "/novyny" || path === "/novyny/" || path === "/novyny/index.html") {
     if (usePages) return readerRedirect(url, "novyny/");

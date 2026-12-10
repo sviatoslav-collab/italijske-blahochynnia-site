@@ -9,11 +9,11 @@
     />
     <title>Італійське благочиння — Українська Православна Церква</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
     <link rel="stylesheet" href="./clergy-sidebar.css?v=5" />
     <script type="module" src="./videos.js"></script>
   </head>
-  <body>
+  <body class="home-page">
     <a class="skip-link" href="#main-content">Перейти до змісту</a>
 
     <header id="top" class="site-header deanery-header">
@@ -137,15 +137,17 @@
     </header>
 
     <main id="main-content">
+<section id="news" class="home-news" aria-labelledby="news-title">
+  <h2 id="news-title">Новини</h2>
+  <!-- news-feed -->
+  <div class="wrap slider-archive">
+    <a href="/novyny/">Усі новини →</a>
+  </div>
+</section>
+
       <div class="wrap home-layout">
         <div class="home-main-content">
-          <section id="news" class="home-news" aria-labelledby="news-title">
-            <div class="section-heading">
-              <h2 id="news-title">Новини</h2>
-              <a href="/novyny/">Усі новини</a>
-            </div>
-            <!-- news-feed -->
-          </section>
+
 
           <section
             id="calendar"
@@ -427,5 +429,73 @@
         }),
       );
     </script>
-  </body>
+
+<script>
+(() => {
+  const section = document.getElementById('news');
+
+  function initialize() {
+    const slider = section.querySelector('.news-slider');
+    if (!slider) return false;
+
+    const slides = [...slider.querySelectorAll('[data-news-slide]')];
+    const dots = [...slider.querySelectorAll('[data-slide]')];
+    const pause = slider.querySelector('[data-pause]');
+
+    if (slides.length < 2) return true;
+
+    let current = 0;
+    let hovering = false;
+    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+      });
+      dots.forEach((dot, i) => {
+        dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+      });
+    }
+
+    function updatePause() {
+      pause.textContent = playing ? 'Ⅱ' : '▶';
+      pause.setAttribute('aria-label',
+        playing ? 'Призупинити слайдер' : 'Запустити слайдер'
+      );
+    }
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => show(i));
+    });
+
+    pause.addEventListener('click', () => {
+      playing = !playing;
+      updatePause();
+    });
+
+    slider.addEventListener('mouseenter', () => hovering = true);
+    slider.addEventListener('mouseleave', () => hovering = false);
+
+    setInterval(() => {
+      if (playing && !hovering && !document.hidden &&
+          !slider.contains(document.activeElement)) {
+        show(current + 1);
+      }
+    }, 6000);
+
+    show(0);
+    updatePause();
+    return true;
+  }
+
+  if (!initialize()) {
+    const observer = new MutationObserver(() => {
+      if (initialize()) observer.disconnect();
+    });
+    observer.observe(section, {childList: true, subtree: true});
+  }
+})();
+</script>
+</body>
 </html>

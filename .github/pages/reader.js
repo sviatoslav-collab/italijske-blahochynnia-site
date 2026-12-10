@@ -32,7 +32,7 @@ async function loadNews() {
         status.textContent = 'Опублікованих новин поки немає.';
         return;
       }
-      status.insertAdjacentHTML('beforebegin', pagesMarkup(addNews('<!-- news-feed -->', data.slice(0, 4))));
+      status.insertAdjacentHTML('beforebegin', pagesMarkup(addNews('<!-- news-feed -->', data.slice(0, 6))));
       status.remove();
       return;
     }

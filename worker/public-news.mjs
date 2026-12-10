@@ -13,27 +13,47 @@ function photoUrl(key) {
   return '/media/news/' + key.split('/').map(encodeURIComponent).join('/');
 }
 
+
 export function addNews(homepageHtml, articles) {
-  const cards = articles.map((article, index) => {
-    const href = escapeHtml(newsUrl(article.slug));
-    const title = escapeHtml(article.title);
-    const cover = escapeHtml(article.coverUrl);
-    if (index === 0) {
-      return `<article aria-labelledby="current-news-title">
-        <a class="lead" href="${href}" aria-labelledby="current-news-title">
-          <div class="lead-copy">
-            <h3 id="current-news-title">${title}</h3>
-            <span class="button button--ghost">Читати новину</span>
-          </div>
-          <div class="lead-image"><img src="${cover}" alt="" fetchpriority="high"></div>
-        </a>
-      </article>`;
-    }
-    return `<article class="community-news"><a class="news-with-photo" href="${href}">
-      <img src="${cover}" alt="" loading="lazy" decoding="async"><h3>${title}</h3>
-    </a></article>`;
-  });
-  return homepageHtml.replace('<!-- news-feed -->', () => cards.join('\n'));
+  if (!articles.length) return homepageHtml;
+
+  const slides = articles.map((article, index) => `
+    <article data-news-slide ${index ? 'hidden' : ''}>
+      <a class="news-slide-link"
+         href="${escapeHtml(newsUrl(article.slug))}">
+        <img src="${escapeHtml(article.coverUrl)}"
+             alt=""
+             ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
+        <div class="news-slide-caption">
+          <h3>${escapeHtml(article.title)}</h3>
+        </div>
+      </a>
+    </article>
+  `);
+
+  const dots = articles.map((article, index) => `
+    <button type="button" data-slide="${index}"
+      aria-label="Новина ${index + 1}"
+      aria-current="${index === 0}">
+    </button>
+  `).join('');
+
+  const controls = articles.length > 1 ? `
+    <div class="slider-controls">
+      ${dots}
+      <button type="button" data-pause
+        aria-label="Призупинити слайдер">Ⅱ</button>
+    </div>
+  ` : '';
+
+  const slider = `
+    <div class="news-slider">
+      ${slides.join('')}
+      ${controls}
+    </div>
+  `;
+
+  return homepageHtml.replace('<!-- news-feed -->', () => slider);
 }
 
 const header = `<a class="skip-link" href="#main-content">Перейти до змісту</a>
