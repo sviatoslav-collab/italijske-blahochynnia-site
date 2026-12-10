@@ -5,16 +5,21 @@
   align-items: start;
 }
 
-.home-main-content { min-width: 0; }
-.home-main-content > .wrap { width: 100%; }
-.home-main-content .lead h3 { font-size: clamp(2.15rem, 3.4vw, 3.45rem); line-height: 1.03; }
-
-.clergy-sidebar { display: grid; gap: 1.75rem; }
+.home-main-content {
+  min-width: 0;
+}
+.home-main-content > .wrap {
+  width: 100%;
+}
+.clergy-sidebar {
+  display: grid;
+  gap: 1.75rem;
+}
 .clergy-sidebar-card {
   display: grid;
   justify-items: center;
   color: var(--ink);
-  font-size: .85rem;
+  font-size: 0.85rem;
   line-height: 1.3;
   text-align: center;
 }
@@ -25,26 +30,54 @@
   object-fit: cover;
   object-position: top;
 }
-.clergy-sidebar-name { margin-top: .55rem; font-weight: 800; }
-.clergy-sidebar-card:hover .clergy-sidebar-name { color: var(--wine); }
+.clergy-sidebar-name {
+  margin-top: 0.55rem;
+  font-weight: 800;
+}
+.clergy-sidebar-card:hover .clergy-sidebar-name {
+  color: var(--wine);
+}
 
 @media (min-width: 831px) and (max-width: 1150px) {
-  .home-main-content .lead { grid-template-columns: 1fr; }
-  .home-main-content .lead-image { min-height: 22rem; order: -1; }
-  .home-main-content .lead-copy { min-height: auto; }
+  .home-main-content .lead {
+    grid-template-columns: 1fr;
+  }
+  .home-main-content .lead-image {
+    min-height: 22rem;
+    order: -1;
+  }
+  .home-main-content .lead-copy {
+    min-height: auto;
+  }
 }
 
 @media (max-width: 830px) {
-  .home-layout { grid-template-columns: 1fr; }
-  .clergy-sidebar { grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: center; gap: 1.25rem; }
+  .home-layout {
+    grid-template-columns: 1fr;
+  }
+  .clergy-sidebar {
+    grid-template-columns: repeat(3, minmax(0, 200px));
+    justify-content: center;
+    gap: 1.25rem;
+  }
 }
 
 @media (max-width: 560px) {
-  .clergy-sidebar { grid-template-columns: repeat(2, minmax(0, 200px)); }
-  .clergy-sidebar-card:last-child { grid-column: 1 / -1; justify-self: center; width: min(200px, 100%); }
+  .clergy-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 200px));
+  }
+  .clergy-sidebar-card:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(200px, 100%);
+  }
 }
 
 @media (max-width: 380px) {
-  .clergy-sidebar { gap: .8rem; }
-  .clergy-sidebar-card { font-size: .75rem; }
+  .clergy-sidebar {
+    gap: 0.8rem;
+  }
+  .clergy-sidebar-card {
+    font-size: 0.75rem;
+  }
 }
