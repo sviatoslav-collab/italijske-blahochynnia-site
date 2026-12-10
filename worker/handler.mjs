@@ -6,6 +6,15 @@ import { OWNER_EMAIL_HASH } from "./owner.mjs";
 const photoTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const photoKey = /^[0-9a-f]{64}\.(jpg|png|webp)$/;
 const noCache = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+const pagesBase = "https://sviatoslav-collab.github.io/italijske-blahochynnia-site/";
+const publicSections = new Set(["/calendar.html", "/clergy.html", "/meletiy.html", "/onufriy.html", "/veniamin.html"]);
+
+function readerRedirect(url, page, slug) {
+  const destination = new URL(page, pagesBase);
+  if (slug) destination.searchParams.set("article", slug);
+  if (page === "calendar.html" && url.searchParams.get("view") === "embed") destination.searchParams.set("view", "embed");
+  return new Response(null, { status: 302, headers: { ...noCache, Location: destination.href } });
+}
 
 function json(value, status = 200) {
   return Response.json(value, { status, headers: noCache });
@@ -99,6 +108,25 @@ async function summaries(db, forEditor = false, limit = -1) {
     { ...row, coverUrl: photoKey.test(row.cover) ? "/media/news/" + row.cover : row.cover });
 }
 
+async function publicArticles(db, slug) {
+  const headers = { ...noCache, "Access-Control-Allow-Origin": "https://sviatoslav-collab.github.io" };
+  if (!slug) {
+    const articles = await summaries(db);
+    const feed = articles.map(({ slug, title, excerpt, coverUrl, created_at }) =>
+      ({ slug, title, excerpt, coverUrl, created_at }));
+    return Response.json(feed, { headers });
+  }
+  const row = await findArticle(db, slug);
+  if (row?.status !== "published") {
+    return Response.json({ error: "Новину не знайдено." }, { status: 404, headers });
+  }
+  const { title, body, cover, photos, created_at } = row;
+  const descriptions = Object.fromEntries([cover, ...photos]
+    .filter(key => Object.hasOwn(savonaPhotoDescriptions, key))
+    .map(key => [key, savonaPhotoDescriptions[key]]));
+  return Response.json({ article: { slug, title, body, cover, photos, created_at }, descriptions }, { headers });
+}
+
 async function parseForm(request) {
   if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
     return json({ error: "Потрібні дані з форми новини." }, 415);
@@ -190,8 +218,11 @@ async function editorApi(request, env, url) {
 async function handleRequest(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
+  const usePages = url.hostname === "upc-italian-deanery.reflectivebay5.chatgpt.site" && url.searchParams.get("original") !== "1";
   if (path.startsWith("/api/editor/")) return editorApi(request, env, url);
   if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  const publicRoute = /^\/api\/public\/articles(?:\/([a-z0-9-]+))?$/.exec(path);
+  if (publicRoute) return publicArticles(env.DB, publicRoute[1]);
   if (path === "/admin" || path === "/admin/") {
     if (!request.headers.get("oai-authenticated-user-id")) {
       return new Response(null, { status: 302, headers: { ...noCache, Location: "/signin-with-chatgpt?return_to=%2Fadmin%2F" } });
@@ -202,16 +233,20 @@ async function handleRequest(request, env) {
     return html(readStaticText("/@editor-form"));
   }
   if (path === "/" || path === "/index.html") {
+    if (usePages) return readerRedirect(url, "");
     return html(addNews(readStaticText("/index.html"), await summaries(env.DB, false, 4)));
   }
-  if (path === "/novyny") return Response.redirect(new URL("/novyny/", url).href, 308);
-  if (path === "/novyny/" || path === "/novyny/index.html") {
-    return html(renderNewsArchive(await summaries(env.DB)));
+  if (path === "/novyny" || path === "/novyny/" || path === "/novyny/index.html") {
+    if (usePages) return readerRedirect(url, "novyny/");
+    const archive = renderNewsArchive(await summaries(env.DB));
+    const backup = url.searchParams.get("original") === "1";
+    return html(backup ? archive.replace(/href="(\/novyny\/[a-z0-9-]+\/)"/g, 'href="$1?original=1"') : archive);
   }
   const article = /^\/novyny\/([a-z0-9-]+)(?:\/(?:index\.html)?)?$/.exec(path);
   if (article) {
     const row = await findArticle(env.DB, article[1]);
     if (!row || row.status !== "published") return new Response("Новину не знайдено.", { status: 404, headers: noCache });
+    if (usePages) return readerRedirect(url, "novyny/", article[1]);
     if (row === savona) return serveStatic(request);
     return html(renderArticle(row, savonaPhotoDescriptions));
   }
@@ -225,6 +260,7 @@ async function handleRequest(request, env) {
       "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff",
     } });
   }
+  if (usePages && publicSections.has(path)) return readerRedirect(url, path.slice(1));
   return serveStatic(request);
 }
 

@@ -1,0 +1,61 @@
+import { addNews, initializeNewsGallery, renderArticle, renderNewsArchive } from './news-render.js';
+import { base, pagesMarkup, site } from './pages-paths.js';
+
+const status = document.getElementById('news-status');
+const home = Boolean(document.getElementById('news-title'));
+const slug = home ? null : new URLSearchParams(location.search).get('article');
+
+function missingArticle() {
+  document.title = 'Новину не знайдено — Італійське благочиння';
+  const heading = document.querySelector('#main-content h1');
+  heading.textContent = 'Новину не знайдено';
+  const archive = document.createElement('a');
+  archive.href = base + 'novyny/';
+  archive.textContent = 'Перейти до всіх новин';
+  status.replaceChildren(archive);
+}
+
+async function loadNews() {
+  status.textContent = 'Завантажуємо новини…';
+  try {
+    if (slug !== null && !/^[a-z0-9-]+$/.test(slug)) return missingArticle();
+    const url = site + '/api/public/articles' + (slug ? '/' + slug : '');
+    const response = await fetch(url, {
+      credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(15000),
+    });
+    if (slug && response.status === 404) return missingArticle();
+    if (!response.ok) throw new Error('News unavailable');
+    const data = await response.json();
+
+    if (home) {
+      if (!data.length) {
+        status.textContent = 'Опублікованих новин поки немає.';
+        return;
+      }
+      status.insertAdjacentHTML('beforebegin', pagesMarkup(addNews('<!-- news-feed -->', data.slice(0, 4))));
+      status.remove();
+      return;
+    }
+    const html = slug ? renderArticle(data.article, data.descriptions) : renderNewsArchive(data);
+    const page = new DOMParser().parseFromString(pagesMarkup(html), 'text/html');
+    document.title = page.title;
+    document.head.append(...page.head.querySelectorAll('style, meta[name="description"], meta[property]'));
+    const main = page.querySelector('main');
+    if (!slug && !data.length) main.append('Опублікованих новин поки немає.');
+    document.querySelector('main').replaceWith(main);
+    if (slug) initializeNewsGallery();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  } catch {
+    status.textContent = 'Не вдалося завантажити новини. ';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Спробувати ще раз';
+    retry.addEventListener('click', loadNews, { once: true });
+    const fallback = document.createElement('a');
+    fallback.href = site + (slug ? '/novyny/' + slug + '/' : '/novyny/') + '?original=1';
+    fallback.textContent = 'Відкрити на резервній адресі';
+    status.append(retry, ' · ', fallback);
+  }
+}
+
+loadNews();

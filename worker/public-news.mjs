@@ -76,11 +76,7 @@ const photoViewer = `<dialog class="photo-viewer" aria-label="Перегляд �
   </div><div class="photo-viewer-image"></div>
 </dialog>`;
 
-const script = `<script>
-  const menu = document.getElementById('mobile-nav');
-  const menuButton = document.querySelector('.menu-button');
-  menuButton.addEventListener('click', () => menuButton.setAttribute('aria-expanded', String(menu.classList.toggle('is-open'))));
-  menu.addEventListener('click', () => { menu.classList.remove('is-open'); menuButton.setAttribute('aria-expanded', 'false'); });
+export function initializeNewsGallery() {
   const viewer = document.querySelector('.photo-viewer');
   if (viewer && typeof viewer.showModal === 'function') {
     const photos = Array.from(document.querySelectorAll('.news-photo'));
@@ -108,6 +104,14 @@ const script = `<script>
       event.preventDefault(); showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
     });
   }
+}
+
+const script = `<script>
+  const menu = document.getElementById('mobile-nav');
+  const menuButton = document.querySelector('.menu-button');
+  menuButton.addEventListener('click', () => menuButton.setAttribute('aria-expanded', String(menu.classList.toggle('is-open'))));
+  menu.addEventListener('click', () => { menu.classList.remove('is-open'); menuButton.setAttribute('aria-expanded', 'false'); });
+  (${initializeNewsGallery.toString()})();
 </script>`;
 
 export function renderArticle(article, descriptions = {}) {

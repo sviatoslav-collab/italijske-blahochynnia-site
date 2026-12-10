@@ -1,9 +1,11 @@
-name: Redirect GitHub Pages to the live site
+name: Publish the deanery website to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - "public/**"
+      - "worker/public-news.mjs"
       - ".github/pages/**"
       - ".github/workflows/static.yml"
   workflow_dispatch:
@@ -26,11 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Generate redirect pages
-        run: node .github/pages/build.mjs "$RUNNER_TEMP/redirect-pages"
+      - name: Build public pages
+        run: node .github/pages/build.mjs "$RUNNER_TEMP/deanery-pages"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ runner.temp }}/redirect-pages
-      - name: Publish redirects
+          path: ${{ runner.temp }}/deanery-pages
+      - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
