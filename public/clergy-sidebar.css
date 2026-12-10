@@ -84,8 +84,9 @@
 /* Компактний блок головної новини */
 
 .home-main-content .lead {
-  max-width: 56rem;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .home-main-content .lead-copy {
