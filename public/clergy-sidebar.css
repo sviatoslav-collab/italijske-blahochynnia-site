@@ -81,3 +81,41 @@
     font-size: 0.75rem;
   }
 }
+/* Компактний блок головної новини */
+
+.home-main-content .lead {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.home-main-content .lead-copy {
+  min-height: 0;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  justify-content: center;
+  gap: 1.25rem;
+  container-type: inline-size;
+}
+
+.home-main-content .lead h3 {
+  font-size: clamp(1.25rem, 6.5cqi, 2rem);
+  line-height: 1.15;
+  hyphens: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.home-main-content .lead-image {
+  min-height: 0;
+}
+
+@media (min-width: 1151px) {
+  .home-main-content .lead {
+    min-height: 18rem;
+  }
+}
+
+@media (max-width: 1150px) {
+  .home-main-content .lead-image {
+    aspect-ratio: 16 / 9;
+  }
+}
