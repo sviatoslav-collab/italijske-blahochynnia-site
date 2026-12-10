@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,13 @@ const output = process.argv[2];
 if (!output) throw new Error('Provide an output directory for the Pages artifact.');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const publicDir = join(root, 'public');
-const reader = '<script type="module" src="' + base + 'reader.js"></script>';
+const version = createHash('sha256')
+  .update(await readFile(join(root, 'worker/public-news.mjs')))
+  .update(await readFile(new URL('./reader.js', import.meta.url)))
+  .update(await readFile(new URL('./paths.mjs', import.meta.url)))
+  .digest('hex').slice(0, 12);
+
+const reader = '<script type="module" src="' + base + 'reader.js?v=' + version + '"></script>';
 const status = '<p id="news-status" role="status">Для перегляду актуальних новин увімкніть JavaScript або <a href="' +
   site + '/novyny/?original=1">відкрийте архів на резервній адресі</a>.</p>';
 
@@ -40,7 +47,11 @@ for (const name of await readdir(publicDir)) {
 }
 await cp(join(root, 'worker/public-news.mjs'), join(output, 'news-render.js'));
 await cp(new URL('./paths.mjs', import.meta.url), join(output, 'pages-paths.js'));
-await cp(new URL('./reader.js', import.meta.url), join(output, 'reader.js'));
+await writePage('reader.js',
+  (await readFile(new URL('./reader.js', import.meta.url), 'utf8'))
+    .replace('./news-render.js', './news-render.js?v=' + version)
+    .replace('./pages-paths.js', './pages-paths.js?v=' + version)
+);
 
 const archive = renderNewsArchive([]).replace('</main>', status + '</main>')
   .replace('</head>', '<link rel="stylesheet" href="/news-article.css"></head>');
