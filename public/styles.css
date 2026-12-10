@@ -1104,6 +1104,8 @@ button:focus-visible {
   height: 90px;
   object-fit: contain;
   flex-shrink: 0;
+  border-radius: 50%;
+  mix-blend-mode: multiply;
 }
 
 .header-name {
@@ -1118,7 +1120,8 @@ button:focus-visible {
   letter-spacing: 0.12em;
 }
 
-.header-name h1 {
+.header-name h1,
+.header-name .header-site-title {
   margin: 0;
   color: #88601e;
   font-family: var(--serif);
@@ -1141,9 +1144,10 @@ button:focus-visible {
 .deanery-header .desktop-nav a {
   color: #ffffff;
   font-family: var(--serif);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
+  font-weight: 600;
   text-transform: uppercase;
-  padding: 0.8rem 0;
+  padding: 0.9rem 0;
 }
 
 .deanery-header .desktop-nav a:hover {
@@ -1165,7 +1169,8 @@ button:focus-visible {
     height: 60px;
   }
 
-  .header-name h1 {
+  .header-name h1,
+.header-name .header-site-title {
     font-size: clamp(1.3rem, 4vw, 2rem);
   }
 
@@ -1181,4 +1186,31 @@ button:focus-visible {
   .new-header-top {
     padding-bottom: 1.5rem;
   }
+}
+/* Іконки соціальних мереж */
+
+.header-socials {
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.header-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: #88601e;
+  color: #ffffff;
+  border-radius: 50%;
+  transition: background 250ms ease;
+}
+
+.header-socials a:hover {
+  background: var(--navy);
+}
+
+.header-socials svg {
+  width: 15px;
+  height: 15px;
 }
