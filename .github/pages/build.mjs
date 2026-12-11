@@ -54,7 +54,7 @@ await writePage('reader.js',
 );
 
 const archive = renderNewsArchive([]).replace('</main>', status + '</main>')
-  .replace('</head>', '<link rel="stylesheet" href="/news-article.css"></head>');
+  .replace('</head>', '<link rel="stylesheet" href="/news-article.css?v=2"></head>');
 await writePage('novyny/index.html', pagesMarkup(archive).replace('</body>', reader + '</body>'));
 
 function transferPage(title, href, script = '') {

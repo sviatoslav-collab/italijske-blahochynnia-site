@@ -257,6 +257,25 @@ const photoViewer = `<dialog class="photo-viewer" aria-label="Перегляд �
 </dialog>`;
 
 export function initializeNewsGallery() {
+  const share = document.querySelector(".article-share");
+
+  if (share) {
+    const url = new URL(location.href);
+    url.hash = "";
+    const address = encodeURIComponent(url.href);
+    const title = encodeURIComponent(
+      document.querySelector("#story-title")?.textContent || ""
+    );
+
+    share.querySelector(".share-facebook").href =
+      "https://www.facebook.com/sharer/sharer.php?u=" + address;
+
+    share.querySelector(".share-telegram").href =
+      "https://t.me/share/url?url=" + address + "&text=" + title;
+
+    share.hidden = false;
+  }
+
   const viewer = document.querySelector(".photo-viewer");
   if (viewer && typeof viewer.showModal === "function") {
     const photos = Array.from(document.querySelectorAll(".news-photo"));
@@ -270,11 +289,55 @@ export function initializeNewsGallery() {
       image.src = photos[current].href;
       count.textContent = current + 1 + " з " + photos.length;
     }
+    const thumbnails = photos.filter(
+      link => link.closest(".news-gallery")
+    );
+    const stage = document.querySelector(".gallery-stage");
+    let selected = 0;
+
+    function selectPhoto(index) {
+      if (!stage || !thumbnails.length) return;
+
+      selected = (index + thumbnails.length) % thumbnails.length;
+      const link = thumbnails[selected];
+      const img = stage.querySelector("img");
+
+      img.src = link.href;
+      img.alt = link.querySelector("img").alt;
+
+      thumbnails.forEach((item, i) => {
+        item.classList.toggle("is-active", i === selected);
+      });
+
+      const strip = link.parentElement;
+      strip.scrollLeft = link.offsetLeft - strip.offsetLeft;
+    }
+
+    document.querySelector(".gallery-prev")
+      ?.addEventListener("click", () => selectPhoto(selected - 1));
+
+    document.querySelector(".gallery-next")
+      ?.addEventListener("click", () => selectPhoto(selected + 1));
+
+    stage?.addEventListener("click", () => {
+      if (!thumbnails.length) return;
+      showPhoto(photos.indexOf(thumbnails[selected]));
+      viewer.showModal();
+    });
+
+    selectPhoto(0);
+
     photos.forEach((link, index) =>
       link.addEventListener("click", (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
           return;
         event.preventDefault();
+
+        if (thumbnails.includes(link)) {
+          selectPhoto(thumbnails.indexOf(link));
+          return;
+        }
+
         showPhoto(index);
         viewer.showModal();
       }),
@@ -314,7 +377,15 @@ export function renderArticle(article, descriptions = {}) {
   const otherPhotos = [...new Set(photos)].filter((key) => key !== cover);
   const gallery = otherPhotos.length
     ? `<section class="news-gallery" aria-labelledby="photos-title">
-    <h2 id="photos-title">Фотогалерея</h2><div class="news-photos">${otherPhotos.map((key, index) => photograph(key, descriptions[key] || "Світлина " + (index + 1) + " з галереї")).join("\n")}</div>
+    <h2 id="photos-title">Фотогалерея</h2>
+    <button type="button" class="gallery-stage" aria-label="Збільшити фотографію">
+      <img src="${escapeHtml(photoUrl(otherPhotos[0]))}" alt="Фотогалерея">
+    </button>
+    <div class="gallery-navigation">
+      <button type="button" class="gallery-prev" aria-label="Попередня фотографія">‹</button>
+      <button type="button" class="gallery-next" aria-label="Наступна фотографія">›</button>
+    </div>
+    <div class="news-photos">${otherPhotos.map((key, index) => photograph(key, descriptions[key] || "Світлина " + (index + 1) + " з галереї")).join("\n")}</div>
   </section>`
     : "";
   return `<!doctype html><html lang="uk"><head>
@@ -323,18 +394,33 @@ export function renderArticle(article, descriptions = {}) {
     <meta property="og:type" content="article"><meta property="og:title" content="${safeTitle}">
     <title>${safeTitle} — Італійське благочиння</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/styles.css?v=7"><link rel="stylesheet" href="/news-article.css">
+    <link rel="stylesheet" href="/styles.css?v=7"><link rel="stylesheet" href="/news-article.css?v=2">
     <style>.news-article { overflow-wrap: anywhere } .news-opening .news-photo img { max-height: 38rem; object-fit: contain } .news-photos img { aspect-ratio: 4 / 3; object-fit: cover }</style>
   </head><body>${header}
-    <main id="main-content" class="wrap news-article"><a class="news-back" href="/novyny/">Усі новини</a>
-      <article aria-labelledby="story-title"><header class="news-opening"><div>
-        <h1 id="story-title">${safeTitle}</h1><p>${escapeHtml(paragraphs[0] || "")}</p>
-      </div>${photograph(cover, descriptions[cover] || "Обкладинка новини «" + title + "»", true)}</header>
+    <main id="main-content" class="wrap news-article"><a class="news-back" href="/novyny/">НОВИНИ</a>
+      <article class="news-story" aria-labelledby="story-title">
+      <header class="news-opening">
+        ${photograph(cover, descriptions[cover] || title, true)}
+        <h1 id="story-title">${safeTitle}</h1>
+        <div class="article-meta">
+          <span>${article.created_at ? escapeHtml(new Date(article.created_at).toLocaleDateString("uk-UA")) : ""}</span>
+          <span class="news-category">${article.category === "publication" ? "ПУБЛІКАЦІЇ" : "НОВИНИ"}</span>
+        </div>
+        <p>${escapeHtml(paragraphs[0] || "")}</p>
+      </header>
       <div class="news-body">${paragraphs
         .slice(1)
         .map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>")
         .join("\n")}</div>
-      ${gallery}</article>${photoViewer}
+      ${gallery}
+      <nav class="article-share" aria-label="Поділитися новиною" hidden>
+        <span>Поділитися:</span>
+        <a class="share-facebook" target="_blank"
+           rel="noopener noreferrer" aria-label="Facebook">f</a>
+        <a class="share-telegram" target="_blank"
+           rel="noopener noreferrer" aria-label="Telegram">➤</a>
+      </nav>
+      </article>${photoViewer}
     </main>${footer}${script}
   </body></html>`;
 }
@@ -429,4 +515,32 @@ export function renderPublications(articles) {
       </a>
     </article>
   `).join("");
+}
+
+export function renderRelatedNews(articles, currentSlug) {
+  const related = articles
+    .filter(item => item.slug !== currentSlug &&
+                    item.category !== "publication")
+    .slice(0, 3);
+
+  if (!related.length) return "";
+
+  return `<section class="related-news">
+    <h2>Читайте також</h2>
+    <div class="related-grid">
+      ${related.map(item => `
+        <article class="related-card">
+          <div class="related-date">
+            ${archiveDate(item.created_at)}
+          </div>
+          <a href="${escapeHtml(newsUrl(item.slug))}">
+            <img src="${escapeHtml(item.coverUrl)}"
+                 alt="" loading="lazy">
+            <h3>${escapeHtml(item.title)}</h3>
+          </a>
+        </article>
+      `).join("")}
+    </div>
+    <a class="related-more" href="/novyny/">Усі новини →</a>
+  </section>`;
 }

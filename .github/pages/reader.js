@@ -1,4 +1,4 @@
-import { addNews, renderPublications, initializeNewsGallery, renderArticle, renderNewsArchive } from './news-render.js';
+import { addNews, renderRelatedNews, renderPublications, initializeNewsGallery, renderArticle, renderNewsArchive } from './news-render.js';
 import { base, pagesMarkup, site } from './pages-paths.js';
 
 const status = document.getElementById('news-status');
@@ -51,7 +51,24 @@ async function loadNews() {
     const main = page.querySelector('main');
     if (!slug && !data.length) main.append('Опублікованих новин поки немає.');
     document.querySelector('main').replaceWith(main);
-    if (slug) initializeNewsGallery();
+    if (slug) {
+      initializeNewsGallery();
+
+      fetch(site + "/api/public/articles", {
+        credentials: "omit",
+        signal: AbortSignal.timeout(15000)
+      })
+        .then(response => response.ok ? response.json() : [])
+        .then(articles => {
+          if (!Array.isArray(articles)) return;
+          main.querySelector(".news-story")
+            ?.insertAdjacentHTML(
+              "afterend",
+              pagesMarkup(renderRelatedNews(articles, slug))
+            );
+        })
+        .catch(() => {});
+    }
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch {
     status.textContent = 'Не вдалося завантажити новини. ';
