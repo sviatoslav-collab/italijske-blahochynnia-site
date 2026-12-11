@@ -17,7 +17,10 @@ function missingArticle() {
 
 
 function assignCategory(article) {
-  return article.slug === "n-6ce215c2-88e0-4f3f-8baa-18f9bad4a08a"
+  return [
+    "n-6ce215c2-88e0-4f3f-8baa-18f9bad4a08a",
+    "n-c0c1291f-5f86-40ee-a8b8-df805bda14d6"
+  ].includes(article.slug)
     ? { ...article, category: "publication" }
     : article;
 }
