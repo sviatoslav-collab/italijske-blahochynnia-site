@@ -1755,3 +1755,48 @@ button:focus-visible {
   font-size: 16px;
   font-weight: 600;
 }
+/* Єдиний стиль посилань під розділами */
+
+.slider-archive,
+.video-more,
+.publications-more {
+  margin-top: 20px;
+  padding-top: 15px;
+  text-align: right;
+}
+
+.slider-archive a,
+.video-more a,
+.publications-more {
+  color: #88601e;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.slider-archive a:hover,
+.video-more a:hover,
+.publications-more:hover {
+  text-decoration: underline;
+}
+/* Єдина ширина блоків головної сторінки */
+
+.slider-archive {
+  width: 80%;
+  max-width: 1200px;
+  margin-inline: auto;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 830px) {
+  .slider-archive {
+    width: 90%;
+  }
+}
+
+@media (max-width: 520px) {
+  .slider-archive {
+    width: calc(100% - 32px);
+  }
+}
