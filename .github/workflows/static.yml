@@ -33,6 +33,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/deanery-pages
+      - name: Wait for artifact
+        run: sleep 20
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
