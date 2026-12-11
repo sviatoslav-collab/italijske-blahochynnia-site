@@ -9,9 +9,9 @@
     />
     <title>Італійське благочиння — Українська Православна Церква</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=8" />
+    <link rel="stylesheet" href="./styles.css?v=11" />
     <link rel="stylesheet" href="./clergy-sidebar.css?v=5" />
-    <script type="module" src="./videos.js"></script>
+    <script type="module" src="./videos.js?v=2"></script>
   </head>
   <body class="home-page">
     <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -78,16 +78,17 @@
             </svg>
           </a>
 
-  <a href="https://t.me/chiesa_ortodossa_ucraina_it"
-     target="_blank"
-     rel="noopener noreferrer"
-     aria-label="Telegram">
-    <svg viewBox="0 0 24 24" fill="currentColor"
-         aria-hidden="true">
-      <path d="M22 3L2 11l5 2 3 7 4-5 5 4z"/>
-    </svg>
-  </a>
-</div>
+          <a
+            href="https://t.me/chiesa_ortodossa_ucraina_it"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Telegram"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M22 3L2 11l5 2 3 7 4-5 5 4z" />
+            </svg>
+          </a>
+        </div>
         <a class="header-brand" href="#top">
           <img src="./assets/logo.jpg" alt="Герб благочиння" />
 
@@ -137,18 +138,16 @@
     </header>
 
     <main id="main-content">
-<section id="news" class="home-news" aria-labelledby="news-title">
-  <h2 id="news-title">Новини</h2>
-  <!-- news-feed -->
-  <div class="wrap slider-archive">
-    <a href="/novyny/">Усі новини →</a>
-  </div>
-</section>
+      <section id="news" class="home-news" aria-labelledby="news-title">
+        <h2 id="news-title">Новини</h2>
+        <!-- news-feed -->
+        <div class="wrap slider-archive">
+          <a href="/novyny/">Усі новини →</a>
+        </div>
+      </section>
 
       <div class="wrap home-layout">
         <div class="home-main-content">
-
-
           <section
             id="calendar"
             class="home-calendar"
@@ -220,12 +219,6 @@
       <section id="media" class="section wrap" aria-labelledby="video-title">
         <div class="section-heading">
           <h2 id="video-title">Відео благочиння</h2>
-          <a
-            href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it"
-            target="_blank"
-            rel="noopener"
-            >УПЦ в Італії / COU in Italia на YouTube</a
-          >
         </div>
         <div class="video-gallery">
           <div class="video-feature">
@@ -281,8 +274,16 @@
             </div>
           </div>
         </div>
+        <div class="video-more">
+          <a
+            href="https://www.youtube.com/@chiesa_ortodossa_ucraina_in_it/videos"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Більше відео →
+          </a>
+        </div>
       </section>
-
       <section
         id="parishes"
         class="map-section"
@@ -430,72 +431,80 @@
       );
     </script>
 
-<script>
-(() => {
-  const section = document.getElementById('news');
+    <script>
+      (() => {
+        const section = document.getElementById("news");
 
-  function initialize() {
-    const slider = section.querySelector('.news-slider');
-    if (!slider) return false;
+        function initialize() {
+          const slider = section.querySelector(".news-slider");
+          if (!slider) return false;
 
-    const slides = [...slider.querySelectorAll('[data-news-slide]')];
-    const dots = [...slider.querySelectorAll('[data-slide]')];
-    const pause = slider.querySelector('[data-pause]');
+          const slides = [...slider.querySelectorAll("[data-news-slide]")];
+          const dots = [...slider.querySelectorAll("[data-slide]")];
+          const pause = slider.querySelector("[data-pause]");
 
-    if (slides.length < 2) return true;
+          if (slides.length < 2) return true;
 
-    let current = 0;
-    let hovering = false;
-    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          let current = 0;
+          let hovering = false;
+          let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function show(index) {
-      current = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        slide.hidden = i !== current;
-      });
-      dots.forEach((dot, i) => {
-        dot.setAttribute('aria-current', i === current ? 'true' : 'false');
-      });
-    }
+          function show(index) {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => {
+              slide.hidden = i !== current;
+            });
+            dots.forEach((dot, i) => {
+              dot.setAttribute(
+                "aria-current",
+                i === current ? "true" : "false",
+              );
+            });
+          }
 
-    function updatePause() {
-      pause.textContent = playing ? 'Ⅱ' : '▶';
-      pause.setAttribute('aria-label',
-        playing ? 'Призупинити слайдер' : 'Запустити слайдер'
-      );
-    }
+          function updatePause() {
+            pause.textContent = playing ? "Ⅱ" : "▶";
+            pause.setAttribute(
+              "aria-label",
+              playing ? "Призупинити слайдер" : "Запустити слайдер",
+            );
+          }
 
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => show(i));
-    });
+          dots.forEach((dot, i) => {
+            dot.addEventListener("click", () => show(i));
+          });
 
-    pause.addEventListener('click', () => {
-      playing = !playing;
-      updatePause();
-    });
+          pause.addEventListener("click", () => {
+            playing = !playing;
+            updatePause();
+          });
 
-    slider.addEventListener('mouseenter', () => hovering = true);
-    slider.addEventListener('mouseleave', () => hovering = false);
+          slider.addEventListener("mouseenter", () => (hovering = true));
+          slider.addEventListener("mouseleave", () => (hovering = false));
 
-    setInterval(() => {
-      if (playing && !hovering && !document.hidden &&
-          !slider.contains(document.activeElement)) {
-        show(current + 1);
-      }
-    }, 6000);
+          setInterval(() => {
+            if (
+              playing &&
+              !hovering &&
+              !document.hidden &&
+              !slider.contains(document.activeElement)
+            ) {
+              show(current + 1);
+            }
+          }, 6000);
 
-    show(0);
-    updatePause();
-    return true;
-  }
+          show(0);
+          updatePause();
+          return true;
+        }
 
-  if (!initialize()) {
-    const observer = new MutationObserver(() => {
-      if (initialize()) observer.disconnect();
-    });
-    observer.observe(section, {childList: true, subtree: true});
-  }
-})();
-</script>
-</body>
+        if (!initialize()) {
+          const observer = new MutationObserver(() => {
+            if (initialize()) observer.disconnect();
+          });
+          observer.observe(section, { childList: true, subtree: true });
+        }
+      })();
+    </script>
+  </body>
 </html>

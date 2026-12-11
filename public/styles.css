@@ -1453,3 +1453,123 @@ button:focus-visible {
     gap: 30px;
   }
 }
+/* Нова відеогалерея */
+
+#media {
+  width: 80%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-block: 40px;
+}
+
+#media .video-gallery {
+  display: block;
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.video-grid-card {
+  min-width: 0;
+}
+
+.video-grid-preview {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+.video-grid-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-grid-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 46px;
+  background: #ff0000;
+  color: #fff;
+  border-radius: 12px;
+  font-size: 24px;
+}
+
+.video-grid-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.video-grid-card h3 {
+  margin: 12px 0 8px;
+  color: #000000;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.video-grid-date {
+  margin: 0;
+  color: #777;
+  font-size: 12px;
+}
+
+#media .section-heading h2 {
+  color: #000000;
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+@media (max-width: 830px) {
+  #media {
+    width: 90%;
+  }
+
+  .video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #media {
+    width: calc(100% - 32px);
+  }
+
+  .video-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+/* Посилання під відеогалереєю */
+
+.video-more {
+  margin-top: 40px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+}
+
+.video-more a {
+  color: #88601e;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.video-more a:hover {
+  text-decoration: underline;
+}
