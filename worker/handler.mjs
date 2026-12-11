@@ -1,5 +1,5 @@
 import { readStaticText, serveStatic } from "./static-assets.mjs";
-import { addNews, renderArticle, renderNewsArchive } from "./public-news.mjs";
+import { addNews, renderPublications, renderArticle, renderNewsArchive } from "./public-news.mjs";
 import { savona, savonaPhotoDescriptions } from "./savona.mjs";
 import { OWNER_EMAIL_HASH } from "./owner.mjs";
 
@@ -83,7 +83,7 @@ function storedArticle(row) {
   return { ...row, photos: JSON.parse(row.photos) };
 }
 
-const articleFields = "slug, title, body, cover, photos, created_at, status, revision";
+const articleFields = "slug, title, body, cover, photos, created_at, status, revision, category";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const missing = () => json({ error: "Новину не знайдено." }, 404);
 const conflict = () => json({ error: "Новина змінилася в іншій вкладці. Скопіюйте свій текст і відкрийте її знову." }, 409);
@@ -98,13 +98,13 @@ async function findArticle(db, slug) {
 async function summaries(db, forEditor = false, limit = -1) {
   const visibility = forEditor ? "status != 'deleted'" : "status = 'published'";
   const { results } = await db.prepare(`
-    SELECT slug, title, cover, substr(body, 1, 300) AS excerpt, created_at, status
+    SELECT slug, title, cover, substr(body, 1, 300) AS excerpt, created_at, status, category
       FROM articles WHERE ${visibility}
-    UNION ALL SELECT ?, ?, ?, ?, ?, 'published'
+    UNION ALL SELECT ?, ?, ?, ?, ?, 'published', 'news'
       WHERE NOT EXISTS (SELECT 1 FROM articles WHERE slug = ?)
     ORDER BY created_at DESC, slug DESC LIMIT ?
   `).bind(savona.slug, savona.title, savona.cover, savona.body.split("\n\n")[1], savona.created_at, savona.slug, limit).all();
-  return results.map(row => forEditor ? { slug: row.slug, title: row.title, status: row.status } :
+  return results.map(row => forEditor ? { slug: row.slug, title: row.title, status: row.status, category: row.category } :
     { ...row, coverUrl: photoKey.test(row.cover) ? "/media/news/" + row.cover : row.cover });
 }
 
@@ -112,8 +112,8 @@ async function publicArticles(db, slug) {
   const headers = { ...noCache, "Access-Control-Allow-Origin": "https://sviatoslav-collab.github.io" };
   if (!slug) {
     const articles = await summaries(db);
-    const feed = articles.map(({ slug, title, excerpt, coverUrl, created_at }) =>
-      ({ slug, title, excerpt, coverUrl, created_at }));
+    const feed = articles.map(({ slug, title, excerpt, coverUrl, created_at, category }) =>
+      ({ slug, title, excerpt, coverUrl, created_at, category }));
     return Response.json(feed, { headers });
   }
   const row = await findArticle(db, slug);
@@ -149,12 +149,12 @@ function savedArticle(slug, status, code = 200) {
 // Concurrent first edits compete on the unique slug like updates compete on revision.
 async function saveExisting(db, previous, next) {
   const { slug, revision } = previous;
-  const { title, body, cover, photos, created_at, status } = next;
-  const fields = [title, body, cover, JSON.stringify(photos), created_at, status];
+  const { title, body, cover, photos, created_at, status, category = "news" } = next;
+  const fields = [title, body, cover, JSON.stringify(photos), created_at, status, category];
   const query = revision === 0 ?
-    db.prepare(`INSERT INTO articles (title, body, cover, photos, created_at, status, slug, request_id, revision)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT(slug) DO NOTHING`).bind(...fields, slug, slug) :
-    db.prepare(`UPDATE articles SET title = ?, body = ?, cover = ?, photos = ?, created_at = ?, status = ?, revision = revision + 1
+    db.prepare(`INSERT INTO articles (title, body, cover, photos, created_at, status, category, slug, request_id, revision)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT(slug) DO NOTHING`).bind(...fields, slug, slug) :
+    db.prepare(`UPDATE articles SET title = ?, body = ?, cover = ?, photos = ?, created_at = ?, status = ?, category = ?, revision = revision + 1
                 WHERE slug = ? AND revision = ? AND status != 'deleted'`).bind(...fields, slug, revision);
   const result = await query.run();
   return result.meta.changes ? savedArticle(slug, status) : conflict();
@@ -162,6 +162,10 @@ async function saveExisting(db, previous, next) {
 
 async function writeArticle(input, env, previous) {
   const { cover = "", photos, status = "published" } = input;
+  const category = input.category ?? previous?.category ?? "news";
+  if (!["news", "publication"].includes(category)) {
+    return json({ error: "Невідома категорія." }, 400);
+  }
   const title = typeof input.title === "string" ? input.title.trim() : "";
   const body = typeof input.body === "string" ? input.body.trim() : "";
   if (!title || title.length > 250 || body.length > 50000 || !["draft", "published"].includes(status) ||
@@ -184,10 +188,10 @@ async function writeArticle(input, env, previous) {
   const objects = await Promise.all(keys.filter(key => photoKey.test(key)).map(key => env.BUCKET.head("news/" + key)));
   if (objects.some(object => !object)) return json({ error: "Дочекайтеся завантаження всіх фотографій." }, 400);
   const date = previous?.created_at || (status === "published" ? new Date().toISOString() : "");
-  if (previous) return saveExisting(env.DB, previous, { title, body, cover, photos: gallery, created_at: date, status });
-  const result = await env.DB.prepare(`INSERT INTO articles (slug, title, body, cover, photos, created_at, request_id, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(request_id) DO NOTHING`)
-    .bind(slug, title, body, cover, JSON.stringify(gallery), date, id, status).run();
+  if (previous) return saveExisting(env.DB, previous, { title, body, cover, photos: gallery, created_at: date, status, category });
+  const result = await env.DB.prepare(`INSERT INTO articles (slug, title, body, cover, photos, created_at, request_id, status, category)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(request_id) DO NOTHING`)
+    .bind(slug, title, body, cover, JSON.stringify(gallery), date, id, status, category).run();
   if (result.meta.changes) return savedArticle(slug, status, 201);
   const winner = await findArticle(env.DB, slug);
   return winner && winner.status !== "deleted" ? savedArticle(slug, winner.status) : conflict();
@@ -234,7 +238,13 @@ async function handleRequest(request, env) {
   }
   if (path === "/" || path === "/index.html") {
     if (usePages) return readerRedirect(url, "");
-    return html(addNews(readStaticText("/index.html"), await summaries(env.DB, false, 6)));
+    const articles = await summaries(env.DB);
+    const news = articles.filter(article => article.category !== "publication");
+    const homepage = addNews(readStaticText("/index.html"), news.slice(0, 6));
+    return html(homepage.replace(
+      /<!-- publications-feed -->\s*<p>Публікації готуються\.<\/p>/,
+      () => renderPublications(articles)
+    ));
   }
   if (path === "/novyny" || path === "/novyny/" || path === "/novyny/index.html") {
     if (usePages) return readerRedirect(url, "novyny/");

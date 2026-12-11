@@ -3,6 +3,7 @@
 const form = document.querySelector("#story");
 const fields = document.querySelector("#fields");
 const titleInput = document.querySelector("#headline");
+const categoryInput = document.querySelector("#category");
 const bodyInput = document.querySelector("#body");
 const coverInput = document.querySelector("#cover");
 const galleryInput = document.querySelector("#gallery");
@@ -206,6 +207,7 @@ async function openEditor() {
       current = await send(articleEndpoint + "/" + encodeURIComponent(slug));
       titleInput.value = current.title;
       bodyInput.value = current.body;
+      categoryInput.value = current.category || "news";
       if (current.cover) {
         coverPreview.src = mediaURL(current.cover);
         coverPreview.hidden = false;
@@ -310,7 +312,7 @@ form.addEventListener("submit", async event => {
       const key = await upload(file);
       if (key !== cover && !photos.includes(key)) photos.push(key);
     }
-    const payload = { requestId, title, body, cover, photos, status: state };
+    const payload = { requestId, category: categoryInput.value, title, body, cover, photos, status: state };
     let path = articleEndpoint;
     if (current) {
       path += "/" + encodeURIComponent(current.slug);

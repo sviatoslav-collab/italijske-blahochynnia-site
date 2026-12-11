@@ -12,7 +12,7 @@
     </script>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=7">
-    <link rel="stylesheet" href="./calendar.css">
+    <link rel="stylesheet" href="./calendar.css?v=2">
     <script defer src="https://blagovist.info/calendar/cli/jsCalIndex.js?v=5" onerror="window.addEventListener('DOMContentLoaded', function () { document.getElementById('alcal_print_day').textContent = 'Не вдалося завантажити календар. Спробуйте оновити сторінку.'; });"></script>
   </head>
   <body>
@@ -144,7 +144,17 @@
         <p>Пам’ять святих, пости та читання Святого Письма на кожен день.</p>
       </header>
       <section class="calendar-widget" aria-label="Церковний календар">
-        <div class="calendar-controls" aria-label="Перехід між днями">
+
+<div id="month-calendar" hidden>
+  <div class="month-navigation">
+    <button id="month-prev" type="button" aria-label="Попередній місяць">‹</button>
+    <strong id="month-title"></strong>
+    <button id="month-next" type="button" aria-label="Наступний місяць">›</button>
+  </div>
+  <div id="month-days" class="month-days"></div>
+</div>
+
+<div class="calendar-controls" aria-label="Перехід між днями">
           <a id="alcal_step_back" href="https://blagovist.info/">← Попередній день</a>
           <a id="alcal_step_forward" href="https://blagovist.info/">Наступний день →</a>
         </div>
@@ -202,5 +212,98 @@
         button?.setAttribute('aria-expanded', 'false');
       }));
     </script>
-  </body>
+
+<script>
+if (document.documentElement.classList.contains("calendar-embedded")) {
+  const panel = document.getElementById("month-calendar");
+  const grid = document.getElementById("month-days");
+  const heading = document.getElementById("month-title");
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Rome",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(
+    parts.map(p => [p.type, p.value])
+  );
+
+  const today = new Date(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day)
+  );
+
+  let year = today.getFullYear();
+  let month = today.getMonth();
+
+  function renderMonth() {
+    grid.replaceChildren();
+
+    heading.textContent = new Date(year, month, 1)
+      .toLocaleDateString("uk-UA", {
+        month: "long",
+        year: "numeric"
+      });
+
+    for (const name of ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"]) {
+      const label = document.createElement("span");
+      label.className = "month-weekday";
+      label.textContent = name;
+      grid.append(label);
+    }
+
+    const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+    const total = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < offset; i++) {
+      grid.append(document.createElement("span"));
+    }
+
+    for (let day = 1; day <= total; day++) {
+      const link = document.createElement("a");
+      const date = year + "-" +
+        String(month + 1).padStart(2, "0") + "-" +
+        String(day).padStart(2, "0");
+
+      link.textContent = day;
+      link.href = "https://blagovist.info/den/" + date;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      if (new Date(year, month, day).getDay() === 0) {
+        link.classList.add("sunday");
+      }
+
+      if (year === today.getFullYear() &&
+          month === today.getMonth() &&
+          day === today.getDate()) {
+        link.classList.add("today");
+        link.setAttribute("aria-current", "date");
+      }
+
+      grid.append(link);
+    }
+  }
+
+  function moveMonth(step) {
+    const date = new Date(year, month + step, 1);
+    year = date.getFullYear();
+    month = date.getMonth();
+    renderMonth();
+  }
+
+  document.getElementById("month-prev").onclick =
+    () => moveMonth(-1);
+
+  document.getElementById("month-next").onclick =
+    () => moveMonth(1);
+
+  renderMonth();
+  panel.hidden = false;
+}
+</script>
+</body>
 </html>

@@ -7,7 +7,7 @@
   <title>Редактор новин — Італійське благочиння</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/editor-assets/editor.css?v=2">
-  <script defer src="/editor-assets/editor.js?v=2"></script>
+  <script defer src="/editor-assets/editor.js?v=3"></script>
 </head>
 <body>
   <header class="masthead">
@@ -28,7 +28,14 @@
         <label for="headline">Заголовок</label>
         <input id="headline" name="title" type="text" maxlength="250" required>
 
-        <label for="body">Текст новини</label>
+
+        <label for="category">Категорія</label>
+        <select id="category" name="category">
+          <option value="news">Новини</option>
+          <option value="publication">Публікації</option>
+        </select>
+
+<label for="body">Текст новини</label>
         <textarea id="body" name="body" rows="9" maxlength="50000" required></textarea>
 
         <label for="cover">Фото обкладинки</label>

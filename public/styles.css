@@ -1623,3 +1623,135 @@ button:focus-visible {
     width: calc(100% - 32px);
   }
 }
+/* Триколонкова структура головної сторінки */
+
+.home-page .home-layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 2fr)
+    minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+  width: 80%;
+  max-width: 1200px;
+  margin: 20px auto 40px;
+}
+
+.home-main-content,
+.home-publications,
+.clergy-sidebar {
+  min-width: 0;
+}
+
+.home-publications .section-heading h2,
+.home-calendar .section-heading h2 {
+  color: #000;
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.home-calendar .section-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.home-publications .section-heading,
+.home-calendar .section-heading {
+  border-top: 1px solid #88601e;
+}
+
+@media (max-width: 1000px) {
+  .home-page .home-layout {
+    width: 90%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .home-page .clergy-sidebar {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .home-page .home-layout {
+    width: calc(100% - 32px);
+    grid-template-columns: 1fr;
+  }
+
+  .home-page .clergy-sidebar {
+    grid-template-columns: 1fr;
+  }
+}
+/* Центральна колонка публікацій */
+
+.publications-feed {
+  display: grid;
+  gap: 25px;
+}
+
+.publication-card {
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--line);
+}
+
+.publication-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.publication-card h3 {
+  margin: 12px 0 8px;
+  color: #000000;
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.publication-card p {
+  margin: 8px 0;
+  color: #333333;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.publication-date {
+  color: #777777;
+  font-size: 12px;
+}
+
+.publication-card a:hover h3 {
+  color: #88601e;
+}
+
+.publications-more {
+  display: block;
+  margin-top: 20px;
+  text-align: right;
+  color: #88601e;
+  font-size: 14px;
+}
+
+/* Права колонка — архієреї */
+
+.home-page .clergy-sidebar {
+  gap: 25px;
+  border-top: 1px solid #88601e;
+  padding-top: 20px;
+}
+
+.home-page .clergy-sidebar-card img {
+  width: 100%;
+  max-width: 165px;
+}
+
+.home-page .clergy-sidebar-name {
+  color: #000000;
+  font-size: 16px;
+  font-weight: 600;
+}

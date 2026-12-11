@@ -1,4 +1,4 @@
-import { addNews, initializeNewsGallery, renderArticle, renderNewsArchive } from './news-render.js';
+import { addNews, renderPublications, initializeNewsGallery, renderArticle, renderNewsArchive } from './news-render.js';
 import { base, pagesMarkup, site } from './pages-paths.js';
 
 const status = document.getElementById('news-status');
@@ -28,11 +28,19 @@ async function loadNews() {
     const data = await response.json();
 
     if (home) {
-      if (!data.length) {
+      const publications = document.querySelector(".publications-feed");
+
+      if (publications) {
+        publications.innerHTML = pagesMarkup(renderPublications(data));
+      }
+
+      const news = data.filter(article => article.category !== "publication");
+
+      if (!news.length) {
         status.textContent = 'Опублікованих новин поки немає.';
         return;
       }
-      status.insertAdjacentHTML('beforebegin', pagesMarkup(addNews('<!-- news-feed -->', data.slice(0, 6))));
+      status.insertAdjacentHTML('beforebegin', pagesMarkup(addNews('<!-- news-feed -->', news.slice(0, 6))));
       status.remove();
       return;
     }

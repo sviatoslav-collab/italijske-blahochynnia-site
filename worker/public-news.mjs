@@ -403,3 +403,30 @@ export function renderNewsArchive(articles) {
   </main>${footer}${script}
 </body></html>`;
 }
+
+export function renderPublications(articles) {
+  const publications = articles
+    .filter(article => article.category === "publication")
+    .slice(0, 3);
+
+  if (!publications.length) {
+    return "<p>Публікації готуються.</p>";
+  }
+
+  return publications.map(article => `
+    <article class="publication-card">
+      <a href="${escapeHtml(newsUrl(article.slug))}">
+        <img src="${escapeHtml(article.coverUrl)}"
+             alt="" loading="lazy">
+        <h3>${escapeHtml(article.title)}</h3>
+      </a>
+      <span class="publication-date">
+        ${escapeHtml(new Date(article.created_at).toLocaleDateString("uk-UA"))}
+      </span>
+      <p>${escapeHtml(article.excerpt || "")}</p>
+      <a href="${escapeHtml(newsUrl(article.slug))}">
+        Читати далі →
+      </a>
+    </article>
+  `).join("");
+}
