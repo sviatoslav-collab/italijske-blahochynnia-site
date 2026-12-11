@@ -1,59 +1,67 @@
-const escapeCharacters = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeCharacters = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, character => escapeCharacters[character]);
+  return String(value).replace(
+    /[&<>"']/g,
+    (character) => escapeCharacters[character],
+  );
 }
 
 function newsUrl(slug) {
-  return '/novyny/' + encodeURIComponent(slug) + '/';
+  return "/novyny/" + encodeURIComponent(slug) + "/";
 }
 
 function photoUrl(key) {
-  if (key.startsWith('/novyny/')) return key;
-  return '/media/news/' + key.split('/').map(encodeURIComponent).join('/');
+  if (key.startsWith("/novyny/")) return key;
+  return "/media/news/" + key.split("/").map(encodeURIComponent).join("/");
 }
-
 
 export function addNews(homepageHtml, articles) {
   if (!articles.length) return homepageHtml;
 
-  const slides = articles.map((article, index) => `
-    <article data-news-slide ${index ? 'hidden' : ''}>
-      <a class="news-slide-link"
-         href="${escapeHtml(newsUrl(article.slug))}">
-        <img src="${escapeHtml(article.coverUrl)}"
-             alt=""
-             ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
-        <div class="news-slide-caption">
-          <h3>${escapeHtml(article.title)}</h3>
+  const cards = articles
+    .map((article) => {
+      const date = new Date(article.created_at);
+      const formattedDate = Number.isFinite(date.getTime())
+        ? date.toLocaleDateString("uk-UA", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "Europe/Rome",
+          })
+        : "";
+
+      return `
+      <article class="news-grid-card">
+        <div class="news-grid-meta">
+          <span>${escapeHtml(formattedDate)}</span>
+          <span class="news-category">НОВИНИ</span>
         </div>
-      </a>
-    </article>
-  `);
 
-  const dots = articles.map((article, index) => `
-    <button type="button" data-slide="${index}"
-      aria-label="Новина ${index + 1}"
-      aria-current="${index === 0}">
-    </button>
-  `).join('');
+        <a href="${escapeHtml(newsUrl(article.slug))}">
+          <img src="${escapeHtml(article.coverUrl)}"
+               alt=""
+               loading="lazy">
+          <h3>${escapeHtml(article.title)}</h3>
+        </a>
+      </article>
+    `;
+    })
+    .join("");
 
-  const controls = articles.length > 1 ? `
-    <div class="slider-controls">
-      ${dots}
-      <button type="button" data-pause
-        aria-label="Призупинити слайдер">Ⅱ</button>
-    </div>
-  ` : '';
-
-  const slider = `
-    <div class="news-slider">
-      ${slides.join('')}
-      ${controls}
+  const grid = `
+    <div class="wrap news-grid">
+      ${cards}
     </div>
   `;
 
-  return homepageHtml.replace('<!-- news-feed -->', () => slider);
+  return homepageHtml.replace("<!-- news-feed -->", () => grid);
 }
 
 const header = `<a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -206,31 +214,41 @@ const photoViewer = `<dialog class="photo-viewer" aria-label="Перегляд �
 </dialog>`;
 
 export function initializeNewsGallery() {
-  const viewer = document.querySelector('.photo-viewer');
-  if (viewer && typeof viewer.showModal === 'function') {
-    const photos = Array.from(document.querySelectorAll('.news-photo'));
+  const viewer = document.querySelector(".photo-viewer");
+  if (viewer && typeof viewer.showModal === "function") {
+    const photos = Array.from(document.querySelectorAll(".news-photo"));
     const image = new Image();
-    viewer.querySelector('.photo-viewer-image').append(image);
-    const count = viewer.querySelector('.photo-viewer-count');
+    viewer.querySelector(".photo-viewer-image").append(image);
+    const count = viewer.querySelector(".photo-viewer-count");
     let current = 0;
     function showPhoto(index) {
       current = (index + photos.length) % photos.length;
-      image.alt = photos[current].querySelector('img').alt;
+      image.alt = photos[current].querySelector("img").alt;
       image.src = photos[current].href;
-      count.textContent = (current + 1) + ' з ' + photos.length;
+      count.textContent = current + 1 + " з " + photos.length;
     }
-    photos.forEach((link, index) => link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault(); showPhoto(index); viewer.showModal();
-    }));
-    viewer.querySelectorAll('[data-step]').forEach(button => {
+    photos.forEach((link, index) =>
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        showPhoto(index);
+        viewer.showModal();
+      }),
+    );
+    viewer.querySelectorAll("[data-step]").forEach((button) => {
       button.hidden = photos.length === 1;
-      button.addEventListener('click', () => showPhoto(current + Number(button.dataset.step)));
+      button.addEventListener("click", () =>
+        showPhoto(current + Number(button.dataset.step)),
+      );
     });
-    viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
-    viewer.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault(); showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
+    viewer
+      .querySelector("[data-close]")
+      .addEventListener("click", () => viewer.close());
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      showPhoto(current + (event.key === "ArrowRight" ? 1 : -1));
     });
   }
 }
@@ -245,15 +263,20 @@ const script = `<script>
 
 export function renderArticle(article, descriptions = {}) {
   const { title, body, cover, photos } = article;
-  const paragraphs = body.split(/\r\n|[\r\n]/).map(line => line.trim()).filter(Boolean);
+  const paragraphs = body
+    .split(/\r\n|[\r\n]/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const safeTitle = escapeHtml(title);
-  const otherPhotos = [...new Set(photos)].filter(key => key !== cover);
-  const gallery = otherPhotos.length ? `<section class="news-gallery" aria-labelledby="photos-title">
-    <h2 id="photos-title">Фотогалерея</h2><div class="news-photos">${otherPhotos.map((key, index) => photograph(key, descriptions[key] || 'Світлина ' + (index + 1) + ' з галереї')).join('\n')}</div>
-  </section>` : '';
+  const otherPhotos = [...new Set(photos)].filter((key) => key !== cover);
+  const gallery = otherPhotos.length
+    ? `<section class="news-gallery" aria-labelledby="photos-title">
+    <h2 id="photos-title">Фотогалерея</h2><div class="news-photos">${otherPhotos.map((key, index) => photograph(key, descriptions[key] || "Світлина " + (index + 1) + " з галереї")).join("\n")}</div>
+  </section>`
+    : "";
   return `<!doctype html><html lang="uk"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="${escapeHtml((paragraphs[0] || '').slice(0, 200))}">
+    <meta name="description" content="${escapeHtml((paragraphs[0] || "").slice(0, 200))}">
     <meta property="og:type" content="article"><meta property="og:title" content="${safeTitle}">
     <title>${safeTitle} — Італійське благочиння</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -262,23 +285,33 @@ export function renderArticle(article, descriptions = {}) {
   </head><body>${header}
     <main id="main-content" class="wrap news-article"><a class="news-back" href="/novyny/">Усі новини</a>
       <article aria-labelledby="story-title"><header class="news-opening"><div>
-        <h1 id="story-title">${safeTitle}</h1><p>${escapeHtml(paragraphs[0] || '')}</p>
-      </div>${photograph(cover, descriptions[cover] || 'Обкладинка новини «' + title + '»', true)}</header>
-      <div class="news-body">${paragraphs.slice(1).map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('\n')}</div>
+        <h1 id="story-title">${safeTitle}</h1><p>${escapeHtml(paragraphs[0] || "")}</p>
+      </div>${photograph(cover, descriptions[cover] || "Обкладинка новини «" + title + "»", true)}</header>
+      <div class="news-body">${paragraphs
+        .slice(1)
+        .map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>")
+        .join("\n")}</div>
       ${gallery}</article>${photoViewer}
     </main>${footer}${script}
   </body></html>`;
 }
 
-const archiveDateFormat = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Rome',
+const archiveDateFormat = new Intl.DateTimeFormat("uk-UA", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Europe/Rome",
 });
 
 function archiveDate(value) {
-  if (!value) return '';
+  if (!value) return "";
   const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return '';
-  const parts = Object.fromEntries(archiveDateFormat.formatToParts(date).map(part => [part.type, part.value]));
+  if (!Number.isFinite(date.getTime())) return "";
+  const parts = Object.fromEntries(
+    archiveDateFormat
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
   return `<time class="archive-date" datetime="${date.toISOString()}" aria-label="Опубліковано ${escapeHtml(archiveDateFormat.format(date))}">
     <span class="archive-day">${parts.day}</span><span class="archive-month">${escapeHtml(parts.month)} ${parts.year}</span>
   </time>`;
@@ -286,10 +319,18 @@ function archiveDate(value) {
 
 function archiveStory(article, index) {
   const title = escapeHtml(article.title);
-  const headingId = 'archive-story-' + index;
-  const firstParagraph = article.excerpt.trim().split(/[\r\n]+/, 1)[0].trim();
-  const excerpt = firstParagraph.length <= 220 ? firstParagraph :
-    firstParagraph.slice(0, 219).replace(/\s+\S*$/, '').trimEnd() + '…';
+  const headingId = "archive-story-" + index;
+  const firstParagraph = article.excerpt
+    .trim()
+    .split(/[\r\n]+/, 1)[0]
+    .trim();
+  const excerpt =
+    firstParagraph.length <= 220
+      ? firstParagraph
+      : firstParagraph
+          .slice(0, 219)
+          .replace(/\s+\S*$/, "")
+          .trimEnd() + "…";
   return `<article class="archive-story">
     <a class="archive-link" href="${escapeHtml(newsUrl(article.slug))}" aria-labelledby="${headingId}">
       <div class="archive-photo">
@@ -298,7 +339,7 @@ function archiveStory(article, index) {
       </div>
       <div class="archive-copy">
         <h2 id="${headingId}">${title}</h2>
-        ${excerpt ? '<p>' + escapeHtml(excerpt) + '</p>' : ''}
+        ${excerpt ? "<p>" + escapeHtml(excerpt) + "</p>" : ""}
         <span class="archive-read">Детальніше</span>
       </div>
     </a>
@@ -315,7 +356,7 @@ export function renderNewsArchive(articles) {
 </head><body>${header}
   <main id="main-content" class="wrap news-archive">
     <h1>Усі новини</h1>
-    ${articles.map(archiveStory).join('\n')}
+    ${articles.map(archiveStory).join("\n")}
   </main>${footer}${script}
 </body></html>`;
 }

@@ -1170,7 +1170,7 @@ button:focus-visible {
   }
 
   .header-name h1,
-.header-name .header-site-title {
+  .header-name .header-site-title {
     font-size: clamp(1.3rem, 4vw, 2rem);
   }
 
@@ -1265,8 +1265,8 @@ button:focus-visible {
   background: linear-gradient(
     to bottom,
     transparent 15%,
-    rgba(0,0,0,0.12) 40%,
-    rgba(0,0,0,0.85) 100%
+    rgba(0, 0, 0, 0.12) 40%,
+    rgba(0, 0, 0, 0.85) 100%
   );
   z-index: -1;
 }
@@ -1340,5 +1340,74 @@ button:focus-visible {
 
   .news-slide-caption h3 {
     font-size: clamp(1.25rem, 5vw, 1.8rem);
+  }
+}
+/* Нова сітка новин */
+
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
+  padding-top: 40px;
+  padding-bottom: 20px;
+}
+
+.news-grid-card {
+  min-width: 0;
+}
+
+.news-grid-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #777;
+}
+
+.news-category {
+  background: #88601e;
+  color: #fff;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.news-grid-card img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.news-grid-card h3 {
+  margin: 12px 0 0;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.news-grid-card a:hover h3 {
+  color: #88601e;
+}
+
+/* Планшет */
+
+@media (max-width: 830px) {
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 18px;
+  }
+}
+
+/* Телефон */
+
+@media (max-width: 520px) {
+  .news-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 20px;
   }
 }
