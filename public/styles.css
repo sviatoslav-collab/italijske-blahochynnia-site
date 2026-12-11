@@ -1573,3 +1573,53 @@ button:focus-visible {
 .video-more a:hover {
   text-decoration: underline;
 }
+/* Компактне розташування блоків */
+
+.home-news {
+  margin-bottom: 15px;
+}
+
+#media {
+  padding-top: 20px;
+  padding-bottom: 35px;
+}
+
+.home-page .home-layout {
+  width: 80%;
+  max-width: 1200px;
+  margin: 0 auto 30px;
+  gap: 30px;
+}
+
+.home-calendar {
+  margin-bottom: 0;
+}
+
+.home-page .clergy-sidebar {
+  gap: 15px;
+}
+
+.home-page .clergy-sidebar-card img {
+  width: 110px;
+  margin-inline: auto;
+}
+
+.map-section {
+  padding-block: 35px;
+}
+
+.about {
+  padding-block: 35px;
+}
+
+@media (max-width: 830px) {
+  .home-page .home-layout {
+    width: 90%;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-page .home-layout {
+    width: calc(100% - 32px);
+  }
+}
