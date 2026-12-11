@@ -202,6 +202,16 @@ async function openEditor() {
     document.querySelector("#library").hidden = true;
     back.hidden = false;
     titleHeading.textContent = slug ? "Редагувати новину" : "Створити новину";
+    if (!slug) {
+      categoryInput.value =
+        query.get("category") === "publication"
+          ? "publication" : "news";
+
+      titleHeading.textContent =
+        categoryInput.value === "publication"
+          ? "Створити публікацію" : "Створити новину";
+    }
+
     if (slug) {
       status("Завантажую новину…");
       current = await send(articleEndpoint + "/" + encodeURIComponent(slug));
@@ -235,7 +245,13 @@ async function openEditor() {
     const state = document.createElement("span");
     state.className = "story-state";
     state.textContent = article.status === "draft" ? "Чернетка" : "Опубліковано";
-    item.append(link, state);
+    item.dataset.category = article.category || "news";
+    const category = document.createElement("small");
+    category.textContent =
+      item.dataset.category === "publication"
+        ? "Публікація" : "Новина";
+
+    item.append(link, category, state);
     list.append(item);
   }
   status(articles.length ? "" : "Поки немає новин.");
@@ -348,3 +364,17 @@ deleteButton.addEventListener("click", async () => {
 });
 
 openEditor().catch(reportError);
+
+
+document.querySelectorAll("[data-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#stories li").forEach(item => {
+      item.hidden = button.dataset.filter !== "all" &&
+        item.dataset.category !== button.dataset.filter;
+    });
+
+    document.querySelectorAll("[data-filter]").forEach(b => {
+      b.classList.toggle("active", b === button);
+    });
+  });
+});

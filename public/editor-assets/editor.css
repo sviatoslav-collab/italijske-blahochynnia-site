@@ -69,3 +69,33 @@ fieldset:disabled #publish { opacity: .6; cursor: progress; }
   #stories li { flex-direction: column; }
   .photo-actions { flex-basis: 100%; }
 }
+
+
+.editor-buttons,
+.editor-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.editor-filters button {
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+
+.editor-filters button.active {
+  background: var(--navy);
+  color: white;
+}
+
+#category {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  background: white;
+  border: 1px solid #9d9588;
+  border-radius: 4px;
+}

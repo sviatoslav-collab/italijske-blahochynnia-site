@@ -485,7 +485,7 @@ export function renderNewsArchive(articles) {
 </head><body>${header}
   <main id="main-content" class="wrap news-archive">
     <h1>Усі новини</h1>
-    ${articles.map(archiveStory).join("\n")}
+    ${articles.filter(item => item.category !== "publication").map(archiveStory).join("\n")}
   </main>${footer}${script}
 </body></html>`;
 }

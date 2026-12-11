@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Редактор новин — Італійське благочиння</title>
+  <title>Редактор матеріалів — Італійське благочиння</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/editor-assets/editor.css?v=2">
-  <script defer src="/editor-assets/editor.js?v=3"></script>
+  <link rel="stylesheet" href="/editor-assets/editor.css?v=3">
+  <script defer src="/editor-assets/editor.js?v=4"></script>
 </head>
 <body>
   <header class="masthead">
@@ -17,12 +17,24 @@
     </div>
   </header>
   <main>
-    <h1 id="page-title">Редактор новин</h1>
+    <h1 id="page-title">Редактор матеріалів</h1>
     <div id="library">
-      <a class="publish" href="/admin/?new">Створити новину</a>
+      <div class="editor-buttons">
+        <a class="publish" href="/admin/?new&category=news">
+          + Створити новину
+        </a>
+        <a class="publish" href="/admin/?new&category=publication">
+          + Створити публікацію
+        </a>
+      </div>
+      <div class="editor-filters">
+        <button type="button" data-filter="all">Усі матеріали</button>
+        <button type="button" data-filter="news">Новини</button>
+        <button type="button" data-filter="publication">Публікації</button>
+      </div>
       <ul id="stories" aria-label="Новини для редагування"></ul>
     </div>
-    <a id="back" class="back" href="/admin/" hidden>До списку новин</a>
+    <a id="back" class="back" href="/admin/" hidden>До списку матеріалів</a>
     <form id="story" autocomplete="off" hidden>
       <fieldset id="fields">
         <label for="headline">Заголовок</label>
@@ -35,7 +47,7 @@
           <option value="publication">Публікації</option>
         </select>
 
-<label for="body">Текст новини</label>
+<label for="body">Текст матеріалу</label>
         <textarea id="body" name="body" rows="9" maxlength="50000" required></textarea>
 
         <label for="cover">Фото обкладинки</label>
@@ -59,7 +71,7 @@
     <div id="result" hidden>
       <a id="article-link" class="publish">Відкрити новину</a>
       <a id="edit-link">Редагувати новину</a>
-      <a href="/admin/">До списку новин</a>
+      <a href="/admin/">До списку матеріалів</a>
     </div>
   </main>
 </body>

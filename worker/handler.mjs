@@ -120,11 +120,11 @@ async function publicArticles(db, slug) {
   if (row?.status !== "published") {
     return Response.json({ error: "Новину не знайдено." }, { status: 404, headers });
   }
-  const { title, body, cover, photos, created_at } = row;
+  const { title, body, cover, photos, created_at, category = "news" } = row;
   const descriptions = Object.fromEntries([cover, ...photos]
     .filter(key => Object.hasOwn(savonaPhotoDescriptions, key))
     .map(key => [key, savonaPhotoDescriptions[key]]));
-  return Response.json({ article: { slug, title, body, cover, photos, created_at }, descriptions }, { headers });
+  return Response.json({ article: { slug, title, body, cover, photos, created_at, category }, descriptions }, { headers });
 }
 
 async function parseForm(request) {
