@@ -25,6 +25,49 @@ function photoUrl(key) {
 export function addNews(homepageHtml, articles) {
   if (!articles.length) return homepageHtml;
 
+  const slides = articles.map((article, index) => `
+    <article data-news-slide ${index ? 'hidden' : ''}>
+      <a class="news-slide-link"
+         href="${escapeHtml(newsUrl(article.slug))}">
+        <img src="${escapeHtml(article.coverUrl)}"
+             alt=""
+             ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
+        <div class="news-slide-caption">
+          <h3>${escapeHtml(article.title)}</h3>
+        </div>
+      </a>
+    </article>
+  `);
+
+  const dots = articles.map((article, index) => `
+    <button type="button" data-slide="${index}"
+      aria-label="Новина ${index + 1}"
+      aria-current="${index === 0}">
+    </button>
+  `).join('');
+
+  const controls = articles.length > 1 ? `
+    <div class="slider-controls">
+      ${dots}
+      <button type="button" data-pause
+        aria-label="Призупинити слайдер">Ⅱ</button>
+    </div>
+  ` : '';
+
+  const slider = `
+    <div class="news-slider">
+      ${slides.join('')}
+      ${controls}
+    </div>
+  `;
+
+  return homepageHtml.replace('<!-- news-feed -->', () => slider + renderNewsGrid('<!-- news-feed -->', articles));
+}
+
+
+function renderNewsGrid(homepageHtml, articles) {
+  if (!articles.length) return homepageHtml;
+
   const cards = articles
     .map((article) => {
       const date = new Date(article.created_at);

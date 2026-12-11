@@ -1411,3 +1411,45 @@ button:focus-visible {
     padding-top: 20px;
   }
 }
+/* Остаточний вигляд блоку новин */
+
+.news-grid {
+  width: 80%;
+  max-width: 1200px;
+  margin-inline: auto;
+  column-gap: 24px;
+  row-gap: 50px;
+  padding-top: 40px;
+  padding-bottom: 30px;
+}
+
+.news-grid-card h3 {
+  color: #000000;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.news-grid-card a:hover h3 {
+  color: #000000;
+  text-decoration: underline;
+}
+
+.news-grid-card img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+@media (max-width: 830px) {
+  .news-grid {
+    width: 90%;
+    gap: 30px 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .news-grid {
+    width: calc(100% - 32px);
+    gap: 30px;
+  }
+}
