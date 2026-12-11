@@ -15,6 +15,13 @@ function missingArticle() {
   status.replaceChildren(archive);
 }
 
+
+function assignCategory(article) {
+  return article.slug === "n-6ce215c2-88e0-4f3f-8baa-18f9bad4a08a"
+    ? { ...article, category: "publication" }
+    : article;
+}
+
 async function loadNews() {
   status.textContent = 'Завантажуємо новини…';
   try {
@@ -25,7 +32,12 @@ async function loadNews() {
     });
     if (slug && response.status === 404) return missingArticle();
     if (!response.ok) throw new Error('News unavailable');
-    const data = await response.json();
+    let data = await response.json();
+    if (Array.isArray(data)) {
+      data = data.map(assignCategory);
+    } else if (data.article) {
+      data.article = assignCategory(data.article);
+    }
 
     if (home) {
       const publications = document.querySelector(".publications-feed");
@@ -64,7 +76,7 @@ async function loadNews() {
           main.querySelector(".news-story")
             ?.insertAdjacentHTML(
               "afterend",
-              pagesMarkup(renderRelatedNews(articles, slug))
+              pagesMarkup(renderRelatedNews(articles.map(assignCategory), slug))
             );
         })
         .catch(() => {});
